@@ -9,7 +9,7 @@ import '../theme/app_theme.dart';
 import '../widgets/app_top_bar.dart';
 import '../widgets/cta_button.dart';
 
-/// PAGE · 25 · Post a service (freelancers) (Figma node 11:1520)
+/// PAGE · 25 · Post a service (freelancers)
 /// Saves a row in `services` and uploads portfolio images to the public
 /// "portfolio" storage bucket.
 class PostServiceScreen extends StatefulWidget {
@@ -25,6 +25,14 @@ class _PostServiceScreenState extends State<PostServiceScreen> {
     'Programming',
     'Video',
     'Writing',
+    'Photography',
+    'Animation',
+    'Marketing',
+    'Music & Audio',
+    'Translation',
+    'Tutoring',
+    'Business',
+    'Others',
   ];
   static const int _maxImages = 5;
 
@@ -61,7 +69,8 @@ class _PostServiceScreenState extends State<PostServiceScreen> {
       _toast('You can add up to $_maxImages images.');
       return;
     }
-    final picked = await _picker.pickMultiImage(maxWidth: 1600, imageQuality: 85);
+    final picked =
+    await _picker.pickMultiImage(maxWidth: 1600, imageQuality: 85);
     if (picked.isEmpty) return;
     final take = picked.take(left).toList();
     final bytes = await Future.wait(take.map((x) => x.readAsBytes()));
@@ -73,12 +82,11 @@ class _PostServiceScreenState extends State<PostServiceScreen> {
   }
 
   void _removeImage(int i) => setState(() {
-        _images.removeAt(i);
-        _previews.removeAt(i);
-      });
+    _images.removeAt(i);
+    _previews.removeAt(i);
+  });
 
-  int? _int(String v) =>
-      int.tryParse(v.replaceAll(RegExp(r'[^0-9]'), ''));
+  int? _int(String v) => int.tryParse(v.replaceAll(RegExp(r'[^0-9]'), ''));
 
   String? _validateTitle(String? v) {
     final text = (v ?? '').trim();
@@ -126,39 +134,39 @@ class _PostServiceScreenState extends State<PostServiceScreen> {
   }
 
   InputDecoration _decoration(String hint) => InputDecoration(
-        hintText: hint,
-        hintStyle: AppText.body14.copyWith(color: AppColors.textTertiary),
-        filled: true,
-        fillColor: AppColors.surface,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: AppColors.border),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: AppColors.border),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: AppColors.wine700, width: 1.5),
-        ),
-        errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: AppColors.danger),
-        ),
-      );
+    hintText: hint,
+    hintStyle: AppText.body14.copyWith(color: AppColors.textTertiary),
+    filled: true,
+    fillColor: AppColors.surface,
+    contentPadding:
+    const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(16),
+      borderSide: const BorderSide(color: AppColors.border),
+    ),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(16),
+      borderSide: const BorderSide(color: AppColors.border),
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(16),
+      borderSide: const BorderSide(color: AppColors.wine700, width: 1.5),
+    ),
+    errorBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(16),
+      borderSide: const BorderSide(color: AppColors.danger),
+    ),
+  );
 
   Widget _label(String text) => Padding(
-        padding: const EdgeInsets.only(bottom: 8),
-        child: Text(text, style: AppText.small12Medium),
-      );
+    padding: const EdgeInsets.only(bottom: 8),
+    child: Text(text, style: AppText.small12Medium),
+  );
 
   Widget _helper(String text) => Padding(
-        padding: const EdgeInsets.only(top: 6, left: 2),
-        child: Text(text, style: AppText.caption11),
-      );
+    padding: const EdgeInsets.only(top: 6, left: 2),
+    child: Text(text, style: AppText.caption11),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -184,12 +192,14 @@ class _PostServiceScreenState extends State<PostServiceScreen> {
                         textInputAction: TextInputAction.next,
                         validator: _validateTitle,
                         decoration:
-                            _decoration('e.g. One-page responsive website'),
+                        _decoration('e.g. One-page responsive website'),
                       ),
                       const SizedBox(height: 16),
                       _label('Category'),
                       DropdownButtonFormField<String>(
-                        initialValue: _category,
+                        value: _category,
+                        isExpanded: true,
+                        menuMaxHeight: 320,
                         style: AppText.body14
                             .copyWith(color: AppColors.textPrimary),
                         icon: const Icon(Icons.keyboard_arrow_down_rounded,

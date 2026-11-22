@@ -5,6 +5,7 @@ import '../models/service.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 import '../utils/format.dart';
+import '../widgets/initials_avatar.dart';
 import '../widgets/service_card.dart';
 import 'freelancer_profile_screen.dart';
 import 'request_commission_screen.dart';
@@ -48,8 +49,6 @@ class _HomeScreenState extends State<HomeScreen> {
     if (hour < 18) return 'Good afternoon,';
     return 'Good evening,';
   }
-
-  String get _initials => initialsOf(_userName);
 
   List<Service> get _filtered {
     final q = _query.trim().toLowerCase();
@@ -104,85 +103,85 @@ class _HomeScreenState extends State<HomeScreen> {
         color: AppColors.wine700,
         onRefresh: _refresh,
         child: SingleChildScrollView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.only(bottom: 16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildHeader(),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 10, 24, 0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text.rich(
-                    TextSpan(
-                      style: AppText.heading24,
-                      children: [
-                        const TextSpan(text: 'Find the right '),
-                        TextSpan(
-                          text: 'freelancer',
-                          style: AppText.heading24.copyWith(
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.wine500,
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.only(bottom: 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildHeader(),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 10, 24, 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text.rich(
+                      TextSpan(
+                        style: AppText.heading24,
+                        children: [
+                          const TextSpan(text: 'Find the right '),
+                          TextSpan(
+                            text: 'freelancer',
+                            style: AppText.heading24.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.wine500,
+                            ),
                           ),
-                        ),
-                        const TextSpan(text: '\nfor your next project'),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 18),
-                  _buildSearch(),
-                  const SizedBox(height: 18),
-                  _buildCategories(),
-                  const SizedBox(height: 18),
-                  _buildBanner(),
-                  const SizedBox(height: 18),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text('Popular services', style: AppText.title16),
-                      GestureDetector(
-                        onTap: _seeAll,
-                        child: Text(
-                          'See all',
-                          style: AppText.small12Medium.copyWith(
-                            color: AppColors.wine700,
-                          ),
-                        ),
+                          const TextSpan(text: '\nfor your next project'),
+                        ],
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: 18),
-                  if (services.isEmpty)
-                    _buildEmpty()
-                  else
-                    for (final service in services) ...[
-                      GestureDetector(
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) =>
-                                FreelancerProfileScreen(service: service),
-                          ),
-                        ),
-                        child: ServiceCard(
-                          service: service,
-                          onRequest: () => Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) =>
-                                  RequestCommissionScreen(service: service),
+                    ),
+                    const SizedBox(height: 18),
+                    _buildSearch(),
+                    const SizedBox(height: 18),
+                    _buildCategories(),
+                    const SizedBox(height: 18),
+                    _buildBanner(),
+                    const SizedBox(height: 18),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text('Popular services', style: AppText.title16),
+                        GestureDetector(
+                          onTap: _seeAll,
+                          child: Text(
+                            'See all',
+                            style: AppText.small12Medium.copyWith(
+                              color: AppColors.wine700,
                             ),
                           ),
                         ),
-                      ),
-                      const SizedBox(height: 16),
-                    ],
-                ],
+                      ],
+                    ),
+                    const SizedBox(height: 18),
+                    if (services.isEmpty)
+                      _buildEmpty()
+                    else
+                      for (final service in services) ...[
+                        GestureDetector(
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) =>
+                                  FreelancerProfileScreen(service: service),
+                            ),
+                          ),
+                          child: ServiceCard(
+                            service: service,
+                            onRequest: () => Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) =>
+                                    RequestCommissionScreen(service: service),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                      ],
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-      ),
       ),
     );
   }
@@ -196,19 +195,10 @@ class _HomeScreenState extends State<HomeScreen> {
           Builder(
             builder: (ctx) => GestureDetector(
               onTap: () => Scaffold.of(ctx).openDrawer(),
-              child: Container(
-                width: 44,
-                height: 44,
-                alignment: Alignment.center,
-                decoration: const BoxDecoration(
-                  color: AppColors.wine500,
-                  shape: BoxShape.circle,
-                ),
-                child: Text(
-                  _initials,
-                  style:
-                      AppText.label14.copyWith(color: AppColors.textOnBrand),
-                ),
+              child: InitialsAvatar(
+                name: _userName,
+                imageUrl: _state.profile.value?.avatarUrl,
+                size: 44,
               ),
             ),
           ),
@@ -432,7 +422,7 @@ class _HomeScreenState extends State<HomeScreen> {
           Text(
             _state.services.value.isEmpty
                 ? 'Freelancers haven\u2019t posted any services yet. '
-                    'Pull down to refresh.'
+                'Pull down to refresh.'
                 : 'Try a different keyword or category.',
             textAlign: TextAlign.center,
             style: AppText.small12,

@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
@@ -125,7 +126,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
       if (signedIn) {
         Navigator.of(context).pushAndRemoveUntil(
           MaterialPageRoute(builder: (_) => const MainShell()),
-          (route) => false,
+              (route) => false,
         );
       } else {
         // Supabase "Confirm email" is turned on.
@@ -255,34 +256,50 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
             height: 96,
             child: Stack(
               children: [
-                Container(
-                  width: 96,
-                  height: 96,
-                  clipBehavior: Clip.antiAlias,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: AppColors.peach100,
-                    border: Border.all(color: AppColors.peach400, width: 1.7),
+                // Dashed ring while empty, solid thin ring once a photo is chosen.
+                CustomPaint(
+                  foregroundPainter: _photo == null
+                      ? const _DashedCirclePainter(
+                    color: AppColors.peach400,
+                    strokeWidth: 2,
+                    dash: 7,
+                    gap: 6,
+                  )
+                      : null,
+                  child: Container(
+                    width: 96,
+                    height: 96,
+                    clipBehavior: Clip.antiAlias,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: AppColors.peach100,
+                      border: _photo == null
+                          ? null
+                          : Border.all(
+                        color: AppColors.peach400,
+                        width: 1.7,
+                      ),
+                    ),
+                    child: _photo == null
+                        ? const Icon(
+                      Icons.person_outline_rounded,
+                      size: 38,
+                      color: AppColors.wine500,
+                    )
+                        : (kIsWeb
+                        ? Image.network(
+                      _photo!.path,
+                      fit: BoxFit.cover,
+                      width: 96,
+                      height: 96,
+                    )
+                        : Image.file(
+                      File(_photo!.path),
+                      fit: BoxFit.cover,
+                      width: 96,
+                      height: 96,
+                    )),
                   ),
-                  child: _photo == null
-                      ? const Icon(
-                    Icons.person_outline_rounded,
-                    size: 38,
-                    color: AppColors.wine500,
-                  )
-                      : (kIsWeb
-                      ? Image.network(
-                    _photo!.path,
-                    fit: BoxFit.cover,
-                    width: 96,
-                    height: 96,
-                  )
-                      : Image.file(
-                    File(_photo!.path),
-                    fit: BoxFit.cover,
-                    width: 96,
-                    height: 96,
-                  )),
                 ),
                 Positioned(
                   right: 0,
@@ -419,6 +436,49 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
       ],
     );
   }
+}
+
+/// Draws a dashed circle outline.
+class _DashedCirclePainter extends CustomPainter {
+  const _DashedCirclePainter({
+    required this.color,
+    this.strokeWidth = 2,
+    this.dash = 7,
+    this.gap = 6,
+  });
+
+  final Color color;
+  final double strokeWidth;
+  final double dash;
+  final double gap;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth
+      ..strokeCap = StrokeCap.round;
+
+    final rect = (Offset.zero & size).deflate(strokeWidth / 2);
+    final path = Path()..addOval(rect);
+
+    for (final metric in path.computeMetrics()) {
+      double distance = 0;
+      while (distance < metric.length) {
+        final end = math.min(distance + dash, metric.length);
+        canvas.drawPath(metric.extractPath(distance, end), paint);
+        distance += dash + gap;
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _DashedCirclePainter old) =>
+      old.color != color ||
+          old.strokeWidth != strokeWidth ||
+          old.dash != dash ||
+          old.gap != gap;
 }
 
 /// "Hire talent" / "Offer services" switch.

@@ -5,11 +5,13 @@ import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 import '../utils/format.dart';
 import '../widgets/app_top_bar.dart';
-import '../widgets/cta_button.dart';
+import 'wallet_flow_screens.dart';
 
 /// Page 09 · Wallet (Figma node 8:446)
 class WalletScreen extends StatelessWidget {
   const WalletScreen({super.key});
+
+  static const int _previewCount = 4;
 
   void _toast(BuildContext context, String text) {
     ScaffoldMessenger.of(context)
@@ -17,26 +19,30 @@ class WalletScreen extends StatelessWidget {
       ..showSnackBar(SnackBar(content: Text(text)));
   }
 
-  Future<void> _openTopUp(BuildContext context) async {
-    final amount = await showModalBottomSheet<int>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: AppColors.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+  void _openTopUp(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => const WalletAmountScreen(type: WalletFlowType.topUp),
       ),
-      builder: (_) => const _TopUpSheet(),
     );
-    if (amount != null && context.mounted) {
-      try {
-        await AppState.instance.topUp(amount);
-        if (context.mounted) {
-          _toast(context, 'MockPay top-up of ${formatPeso(amount)} successful.');
-        }
-      } on AppException catch (e) {
-        if (context.mounted) _toast(context, e.message);
-      }
+  }
+
+  void _openWithdraw(BuildContext context) {
+    if (AppState.instance.balance.value < kMinAmount) {
+      _toast(context, 'You need at least ${formatPeso(kMinAmount)} to withdraw.');
+      return;
     }
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => const WalletAmountScreen(type: WalletFlowType.withdraw),
+      ),
+    );
+  }
+
+  void _openAllActivity(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => const _AllActivityScreen()),
+    );
   }
 
   @override
@@ -55,6 +61,7 @@ class WalletScreen extends StatelessWidget {
                 ),
                 builder: (context, _) {
                   final txns = state.transactions.value;
+                  final shown = txns.take(_previewCount).toList();
 
                   return SingleChildScrollView(
                     padding: const EdgeInsets.fromLTRB(24, 4, 24, 24),
@@ -68,15 +75,15 @@ class WalletScreen extends StatelessWidget {
                             Expanded(
                               child: state.profile.value?.isFreelancer == true
                                   ? _StatCard(
-                                      icon: Icons.south_west_rounded,
-                                      label: 'Earned this month',
-                                      value: formatPeso(state.earned),
-                                    )
+                                icon: Icons.south_west_rounded,
+                                label: 'Earned this month',
+                                value: formatPeso(state.earned),
+                              )
                                   : _StatCard(
-                                      icon: Icons.north_east_rounded,
-                                      label: 'Spent this month',
-                                      value: formatPeso(state.spent),
-                                    ),
+                                icon: Icons.north_east_rounded,
+                                label: 'Spent this month',
+                                value: formatPeso(state.spent),
+                              ),
                             ),
                             const SizedBox(width: 10),
                             Expanded(
@@ -89,34 +96,34 @@ class WalletScreen extends StatelessWidget {
                           ],
                         ),
                         const SizedBox(height: 20),
-                        Text('Recent activity', style: AppText.title16),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text('Recent activity', style: AppText.title16),
+                            if (txns.length > _previewCount)
+                              InkWell(
+                                borderRadius: BorderRadius.circular(8),
+                                onTap: () => _openAllActivity(context),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 6,
+                                    vertical: 4,
+                                  ),
+                                  child: Text(
+                                    'See all',
+                                    style: AppText.small12Medium.copyWith(
+                                      color: AppColors.wine700,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
                         const SizedBox(height: 12),
                         if (txns.isEmpty)
                           _buildEmpty()
                         else
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 6,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppColors.surface,
-                              borderRadius: BorderRadius.circular(24),
-                              border: Border.all(color: AppColors.border),
-                            ),
-                            child: Column(
-                              children: [
-                                for (var i = 0; i < txns.length; i++) ...[
-                                  _TxnRow(txn: txns[i]),
-                                  if (i < txns.length - 1)
-                                    const Divider(
-                                      color: AppColors.border,
-                                      height: 1,
-                                    ),
-                                ],
-                              ],
-                            ),
-                          ),
+                          _TxnList(txns: shown),
                       ],
                     ),
                   );
@@ -245,10 +252,7 @@ class WalletScreen extends StatelessWidget {
                         label: 'Withdraw',
                         icon: Icons.north_east_rounded,
                         filled: false,
-                        onTap: () => _toast(
-                          context,
-                          'Withdrawals need a real payment provider (coming soon).',
-                        ),
+                        onTap: () => _openWithdraw(context),
                       ),
                     ),
                   ],
@@ -285,6 +289,62 @@ class WalletScreen extends StatelessWidget {
             textAlign: TextAlign.center,
             style: AppText.small12,
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// "See all" page for the wallet history.
+class _AllActivityScreen extends StatelessWidget {
+  const _AllActivityScreen();
+
+  @override
+  Widget build(BuildContext context) {
+    final state = AppState.instance;
+
+    return Scaffold(
+      body: SafeArea(
+        child: Column(
+          children: [
+            const AppTopBar(title: 'All activity'),
+            Expanded(
+              child: AnimatedBuilder(
+                animation: state.transactions,
+                builder: (context, _) => SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(24, 4, 24, 24),
+                  child: _TxnList(txns: state.transactions.value),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _TxnList extends StatelessWidget {
+  const _TxnList({required this.txns});
+
+  final List<WalletTxn> txns;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        children: [
+          for (var i = 0; i < txns.length; i++) ...[
+            _TxnRow(txn: txns[i]),
+            if (i < txns.length - 1)
+              const Divider(color: AppColors.border, height: 1),
+          ],
         ],
       ),
     );
@@ -396,7 +456,12 @@ class _TxnRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final incoming = txn.amount > 0;
+    final withdrawal = txn.title == 'Withdrawal';
     final sign = incoming ? '+' : '-';
+
+    final IconData icon = incoming
+        ? Icons.south_west_rounded
+        : (withdrawal ? Icons.north_east_rounded : Icons.lock_outline_rounded);
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 12),
@@ -410,7 +475,7 @@ class _TxnRow extends StatelessWidget {
               shape: BoxShape.circle,
             ),
             child: Icon(
-              incoming ? Icons.south_west_rounded : Icons.lock_outline_rounded,
+              icon,
               size: 18,
               color: incoming ? const Color(0xFF2F7D5B) : AppColors.wine700,
             ),
@@ -438,89 +503,6 @@ class _TxnRow extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// Bottom sheet for the MockPay demo top-up.
-class _TopUpSheet extends StatefulWidget {
-  const _TopUpSheet();
-
-  @override
-  State<_TopUpSheet> createState() => _TopUpSheetState();
-}
-
-class _TopUpSheetState extends State<_TopUpSheet> {
-  static const List<int> _amounts = [500, 1000, 5000, 10000];
-
-  int _selected = 1000;
-
-  @override
-  Widget build(BuildContext context) {
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 12, 24, 20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: AppColors.border,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-            const SizedBox(height: 18),
-            Text('Top up wallet', style: AppText.heading20),
-            const SizedBox(height: 4),
-            Text(
-              'MockPay is a simulation. No real money is used.',
-              style: AppText.small12,
-            ),
-            const SizedBox(height: 18),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final amount in _amounts)
-                  ChoiceChip(
-                    label: Text(
-                      formatPeso(amount),
-                      style: AppText.body14Medium.copyWith(
-                        color: amount == _selected
-                            ? AppColors.textOnBrand
-                            : AppColors.textSecondary,
-                      ),
-                    ),
-                    selected: amount == _selected,
-                    showCheckmark: false,
-                    selectedColor: AppColors.wine700,
-                    backgroundColor: AppColors.surface,
-                    side: amount == _selected
-                        ? BorderSide.none
-                        : const BorderSide(color: AppColors.border),
-                    shape: const StadiumBorder(),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 10,
-                    ),
-                    onSelected: (_) => setState(() => _selected = amount),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 20),
-            CtaButton(
-              label: 'Top up ${formatPeso(_selected)}',
-              icon: Icons.add_card_rounded,
-              onPressed: () => Navigator.of(context).pop(_selected),
-            ),
-          ],
-        ),
       ),
     );
   }

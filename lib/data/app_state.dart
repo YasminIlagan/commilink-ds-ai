@@ -34,15 +34,25 @@ class Profile {
     required this.role,
     required this.headline,
     this.avatarUrl,
+    this.birthday,
+    this.phone = '',
+    this.location = '',
+    this.school = '',
   });
 
   factory Profile.fromMap(Map<String, dynamic> m) => Profile(
-        id: m['id'] as String,
-        fullName: (m['full_name'] ?? '') as String,
-        role: (m['role'] ?? 'client') as String,
-        headline: (m['headline'] ?? '') as String,
-        avatarUrl: m['avatar_url'] as String?,
-      );
+    id: m['id'] as String,
+    fullName: (m['full_name'] ?? '') as String,
+    role: (m['role'] ?? 'client') as String,
+    headline: (m['headline'] ?? '') as String,
+    avatarUrl: m['avatar_url'] as String?,
+    birthday: m['birthday'] == null
+        ? null
+        : DateTime.parse(m['birthday'] as String),
+    phone: (m['phone'] ?? '') as String,
+    location: (m['location'] ?? '') as String,
+    school: (m['school'] ?? '') as String,
+  );
 
   final String id;
   final String fullName;
@@ -51,6 +61,10 @@ class Profile {
   final String role;
   final String headline;
   final String? avatarUrl;
+  final DateTime? birthday;
+  final String phone;
+  final String location;
+  final String school;
 
   bool get isClient => role == 'client';
   bool get isFreelancer => role == 'freelancer';
@@ -118,14 +132,12 @@ class Order {
       deliveryNote: m['delivery_note'] as String?,
       disputeReason: m['dispute_reason'] as String?,
       disputeNote: m['dispute_note'] as String?,
-      disputedAt:
-          m['disputed_at'] == null ? null : _date(m['disputed_at']),
+      disputedAt: m['disputed_at'] == null ? null : _date(m['disputed_at']),
       rating: (m['review_rating'] as num?)?.toInt(),
       review: m['review_text'] as String?,
       disputeNumber: (m['dispute_number'] as num?)?.toInt(),
       disputeResponse: m['dispute_response'] as String?,
-      deliveredAt:
-          m['delivered_at'] == null ? null : _date(m['delivered_at']),
+      deliveredAt: m['delivered_at'] == null ? null : _date(m['delivered_at']),
       resolution: m['resolution'] as String?,
     );
   }
@@ -160,9 +172,9 @@ class Order {
   /// Money for these orders is still held by CommiLink.
   bool get isActive =>
       status == 'Requested' ||
-      status == 'In progress' ||
-      status == 'Delivered' ||
-      status == 'Disputed';
+          status == 'In progress' ||
+          status == 'Delivered' ||
+          status == 'Disputed';
 }
 
 /// One line in the wallet history. Positive = money in, negative = money out.
@@ -175,11 +187,11 @@ class WalletTxn {
   });
 
   factory WalletTxn.fromMap(Map<String, dynamic> m) => WalletTxn(
-        title: (m['title'] ?? '') as String,
-        subtitle: (m['subtitle'] ?? '') as String,
-        amount: (m['amount'] as num).toInt(),
-        date: _date(m['created_at']),
-      );
+    title: (m['title'] ?? '') as String,
+    subtitle: (m['subtitle'] ?? '') as String,
+    amount: (m['amount'] as num).toInt(),
+    date: _date(m['created_at']),
+  );
 
   final String title;
   final String subtitle;
@@ -187,7 +199,7 @@ class WalletTxn {
   final DateTime date;
 }
 
-/// App data, now loaded from Supabase (see supabase/schema.sql).
+/// App data, loaded from Supabase (see supabase/schema.sql).
 ///
 /// Screens listen to the ValueNotifiers below. Every action calls a database
 /// function and then reloads, so balances are always the server's numbers.
@@ -201,12 +213,12 @@ class AppState {
   final ValueNotifier<Profile?> profile = ValueNotifier<Profile?>(null);
   final ValueNotifier<int> balance = ValueNotifier<int>(0);
   final ValueNotifier<List<Service>> services =
-      ValueNotifier<List<Service>>([]);
+  ValueNotifier<List<Service>>([]);
   final ValueNotifier<List<Service>> myServices =
-      ValueNotifier<List<Service>>([]);
+  ValueNotifier<List<Service>>([]);
   final ValueNotifier<List<Order>> orders = ValueNotifier<List<Order>>([]);
   final ValueNotifier<List<WalletTxn>> transactions =
-      ValueNotifier<List<WalletTxn>>([]);
+  ValueNotifier<List<WalletTxn>>([]);
 
   RealtimeChannel? _channel;
   Timer? _refreshDebounce;
@@ -303,14 +315,14 @@ class AppState {
   }
 
   Future<void> signIn(String email, String password) => _guard(() async {
-        await _db.auth.signInWithPassword(
-          email: email.trim(),
-          password: password,
-        );
-        await refresh();
-        _listenForChanges();
-        _startSocial();
-      });
+    await _db.auth.signInWithPassword(
+      email: email.trim(),
+      password: password,
+    );
+    await refresh();
+    _listenForChanges();
+    _startSocial();
+  });
 
   /// Creates the account. Returns true if the user is signed in right away,
   /// false if Supabase wants them to confirm their email first.
@@ -352,10 +364,11 @@ class AppState {
     final bytes = await photo.readAsBytes();
     final path = '$uid/avatar.jpg';
     await _db.storage.from('avatars').uploadBinary(
-          path,
-          bytes,
-          fileOptions: const FileOptions(upsert: true, contentType: 'image/jpeg'),
-        );
+      path,
+      bytes,
+      fileOptions:
+      const FileOptions(upsert: true, contentType: 'image/jpeg'),
+    );
     final url = _db.storage.from('avatars').getPublicUrl(path);
     await _db.from('profiles').update({'avatar_url': url}).eq('id', uid);
   }
@@ -368,14 +381,29 @@ class AppState {
   }
 
   Future<void> sendPasswordReset(String email) => _guard(() async {
-        await _db.auth.resetPasswordForEmail(email.trim());
-      });
+    await _db.auth.resetPasswordForEmail(email.trim());
+  });
 
-  Future<void> updateProfile({String? fullName, String? headline}) =>
+  /// Updates the signed-in user's profile. Only the values you pass change.
+  Future<void> updateProfile({
+    String? fullName,
+    String? headline,
+    DateTime? birthday,
+    String? phone,
+    String? location,
+    String? school,
+  }) =>
       _guard(() async {
+        String two(int n) => n.toString().padLeft(2, '0');
         final changes = <String, dynamic>{
           if (fullName != null) 'full_name': fullName.trim(),
           if (headline != null) 'headline': headline.trim(),
+          if (birthday != null)
+            'birthday':
+            '${birthday.year.toString().padLeft(4, '0')}-${two(birthday.month)}-${two(birthday.day)}',
+          if (phone != null) 'phone': phone.trim(),
+          if (location != null) 'location': location.trim(),
+          if (school != null) 'school': school.trim(),
         };
         if (changes.isEmpty) return;
         await _db.from('profiles').update(changes).eq('id', _uid!);
@@ -415,17 +443,17 @@ class AppState {
     _channel = _db
         .channel('commilink-${_uid ?? 'anon'}')
         .onPostgresChanges(
-          event: PostgresChangeEvent.all,
-          schema: 'public',
-          table: 'orders',
-          callback: onChange,
-        )
+      event: PostgresChangeEvent.all,
+      schema: 'public',
+      table: 'orders',
+      callback: onChange,
+    )
         .onPostgresChanges(
-          event: PostgresChangeEvent.all,
-          schema: 'public',
-          table: 'wallets',
-          callback: onChange,
-        )
+      event: PostgresChangeEvent.all,
+      schema: 'public',
+      table: 'wallets',
+      callback: onChange,
+    )
         .subscribe();
   }
 
@@ -434,50 +462,50 @@ class AppState {
   // ------------------------------------------------------------------
 
   Future<void> refresh() => _guard(() async {
-        final uid = _uid;
-        if (uid == null) return;
+    final uid = _uid;
+    if (uid == null) return;
 
-        final results = await Future.wait<dynamic>([
-          _db.from('profiles').select().eq('id', uid).single(),
-          _db.from('wallets').select('balance').eq('user_id', uid).maybeSingle(),
-          _db
-              .from('service_listings')
-              .select()
-              .eq('is_active', true)
-              .order('created_at', ascending: false),
-          _db
-              .from('service_listings')
-              .select()
-              .eq('freelancer_id', uid)
-              .order('created_at', ascending: false),
-          _db
-              .from('order_details')
-              .select()
-              .order('created_at', ascending: false),
-          _db
-              .from('wallet_transactions')
-              .select()
-              .eq('user_id', uid)
-              .order('created_at', ascending: false)
-              .limit(100),
-        ]);
+    final results = await Future.wait<dynamic>([
+      _db.from('profiles').select().eq('id', uid).single(),
+      _db.from('wallets').select('balance').eq('user_id', uid).maybeSingle(),
+      _db
+          .from('service_listings')
+          .select()
+          .eq('is_active', true)
+          .order('created_at', ascending: false),
+      _db
+          .from('service_listings')
+          .select()
+          .eq('freelancer_id', uid)
+          .order('created_at', ascending: false),
+      _db
+          .from('order_details')
+          .select()
+          .order('created_at', ascending: false),
+      _db
+          .from('wallet_transactions')
+          .select()
+          .eq('user_id', uid)
+          .order('created_at', ascending: false)
+          .limit(100),
+    ]);
 
-        profile.value = Profile.fromMap(results[0] as Map<String, dynamic>);
-        final wallet = results[1] as Map<String, dynamic>?;
-        balance.value = ((wallet?['balance'] ?? 0) as num).toInt();
-        services.value = (results[2] as List)
-            .map((m) => Service.fromMap(m as Map<String, dynamic>))
-            .toList();
-        myServices.value = (results[3] as List)
-            .map((m) => Service.fromMap(m as Map<String, dynamic>))
-            .toList();
-        orders.value = (results[4] as List)
-            .map((m) => Order.fromMap(m as Map<String, dynamic>))
-            .toList();
-        transactions.value = (results[5] as List)
-            .map((m) => WalletTxn.fromMap(m as Map<String, dynamic>))
-            .toList();
-      });
+    profile.value = Profile.fromMap(results[0] as Map<String, dynamic>);
+    final wallet = results[1] as Map<String, dynamic>?;
+    balance.value = ((wallet?['balance'] ?? 0) as num).toInt();
+    services.value = (results[2] as List)
+        .map((m) => Service.fromMap(m as Map<String, dynamic>))
+        .toList();
+    myServices.value = (results[3] as List)
+        .map((m) => Service.fromMap(m as Map<String, dynamic>))
+        .toList();
+    orders.value = (results[4] as List)
+        .map((m) => Order.fromMap(m as Map<String, dynamic>))
+        .toList();
+    transactions.value = (results[5] as List)
+        .map((m) => WalletTxn.fromMap(m as Map<String, dynamic>))
+        .toList();
+  });
 
   // ------------------------------------------------------------------
   // Wallet + orders (each one is a database function in schema.sql)
@@ -495,13 +523,13 @@ class AppState {
   /// Takes the payment out of the wallet and creates the order.
   /// Returns the new order id.
   Future<String> placeOrder(Service service, String brief) => _guard(() async {
-        final id = await _db.rpc('place_order', params: {
-          'p_service_id': service.id,
-          'p_brief': brief,
-        });
-        await refresh();
-        return id as String;
-      });
+    final id = await _db.rpc('place_order', params: {
+      'p_service_id': service.id,
+      'p_brief': brief,
+    });
+    await refresh();
+    return id as String;
+  });
 
   /// Freelancer accepts a new request.
   Future<void> accept(Order order) =>
@@ -555,13 +583,12 @@ class AppState {
         final urls = <String>[];
         for (var i = 0; i < images.length && i < 5; i++) {
           final bytes = await images[i].readAsBytes();
-          final path =
-              '$_uid/${DateTime.now().millisecondsSinceEpoch}_$i.jpg';
+          final path = '$_uid/${DateTime.now().millisecondsSinceEpoch}_$i.jpg';
           await _db.storage.from('portfolio').uploadBinary(
-                path,
-                bytes,
-                fileOptions: const FileOptions(contentType: 'image/jpeg'),
-              );
+            path,
+            bytes,
+            fileOptions: const FileOptions(contentType: 'image/jpeg'),
+          );
           urls.add(_db.storage.from('portfolio').getPublicUrl(path));
         }
 

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
@@ -9,6 +11,8 @@ import '../theme/app_theme.dart';
 import '../utils/format.dart';
 import '../widgets/app_top_bar.dart';
 import '../widgets/cta_button.dart';
+import '../widgets/initials_avatar.dart';
+import 'wallet_flow_screens.dart';
 
 /// Page 07 / 08 · Request commission (+ low balance) (Figma 7:450, 7:524)
 class RequestCommissionScreen extends StatefulWidget {
@@ -24,25 +28,14 @@ class RequestCommissionScreen extends StatefulWidget {
 class _RequestCommissionScreenState extends State<RequestCommissionScreen> {
   static const int _maxChars = 500;
   static const int _minChars = 10;
+  static const int _maxFiles = 5;
+  static const List<String> _imageTypes = ['png', 'jpg', 'jpeg', 'webp', 'gif'];
 
   final _briefController = TextEditingController();
   final _state = AppState.instance;
   bool _showError = false;
   bool _busy = false;
   final List<PlatformFile> _refFiles = [];
-
-  Future<void> _addRefFile() async {
-    if (_refFiles.length >= 5) {
-      _toast('You can attach up to 5 files.');
-      return;
-    }
-    try {
-      final f = await SocialState.instance.pickFile();
-      if (f != null) setState(() => _refFiles.add(f));
-    } on AppException catch (e) {
-      _toast(e.message);
-    }
-  }
 
   @override
   void dispose() {
@@ -56,18 +49,101 @@ class _RequestCommissionScreenState extends State<RequestCommissionScreen> {
       ..showSnackBar(SnackBar(content: Text(text)));
   }
 
-  Future<void> _topUp(int shortfall) async {
-    // Round up to the next ₱1,000 (MockPay minimum is ₱100).
-    final amount = ((shortfall + 999) ~/ 1000) * 1000;
-    setState(() => _busy = true);
+  bool _isImage(PlatformFile f) =>
+      f.bytes != null &&
+          _imageTypes.contains((f.extension ?? '').toLowerCase());
+
+  // ------------------------------------------------------------ attachments
+
+  void _showAttachSheet() {
+    if (_refFiles.length >= _maxFiles) {
+      _toast('You can attach up to $_maxFiles files.');
+      return;
+    }
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.add_photo_alternate_outlined),
+              title: Text('Choose photos', style: AppText.body14),
+              onTap: () {
+                Navigator.of(sheetContext).pop();
+                _pickPhotos();
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.insert_drive_file_outlined),
+              title: Text('Choose files', style: AppText.body14),
+              onTap: () {
+                Navigator.of(sheetContext).pop();
+                _pickFile();
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _pickPhotos() async {
+    final room = _maxFiles - _refFiles.length;
+    if (room <= 0) {
+      _toast('You can attach up to $_maxFiles files.');
+      return;
+    }
     try {
-      await _state.topUp(amount);
-      _toast('MockPay top-up of ${formatPeso(amount)} successful (demo).');
+      final result = await FilePicker.platform.pickFiles(
+        type: FileType.image,
+        allowMultiple: true,
+        withData: true,
+      );
+      if (result == null) return;
+      setState(() => _refFiles.addAll(result.files.take(room)));
+      if (result.files.length > room) {
+        _toast('Only $_maxFiles files are allowed.');
+      }
+    } catch (_) {
+      _toast('Could not open your photos. Try again.');
+    }
+  }
+
+  Future<void> _pickFile() async {
+    if (_refFiles.length >= _maxFiles) {
+      _toast('You can attach up to $_maxFiles files.');
+      return;
+    }
+    try {
+      final f = await SocialState.instance.pickFile();
+      if (f != null) setState(() => _refFiles.add(f));
     } on AppException catch (e) {
       _toast(e.message);
-    } finally {
-      if (mounted) setState(() => _busy = false);
     }
+  }
+
+  // ----------------------------------------------------------------- actions
+
+  /// Opens the top-up flow (method, code, success) instead of adding money
+  /// automatically. Comes back here when the top-up is done.
+  void _openTopUp(int shortfall) {
+    final rounded = ((shortfall + 999) ~/ 1000) * 1000;
+    final amount = math.min(math.max(rounded, kMinAmount), kMaxTopUp);
+
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => WalletAmountScreen(
+          type: WalletFlowType.topUp,
+          initialAmount: amount,
+          doneLabel: 'Back to request',
+        ),
+      ),
+    );
   }
 
   Future<void> _submit() async {
@@ -94,7 +170,9 @@ class _RequestCommissionScreenState extends State<RequestCommissionScreen> {
       }
       if (!mounted) return;
       if (failed > 0) {
-        _toast('$failed file(s) could not be uploaded. You can send them in the chat.');
+        _toast(
+          '$failed file(s) could not be uploaded. You can send them in the chat.',
+        );
       }
 
       final messenger = ScaffoldMessenger.of(context);
@@ -105,7 +183,7 @@ class _RequestCommissionScreenState extends State<RequestCommissionScreen> {
           SnackBar(
             content: Text(
               '${formatPeso(widget.service.price)} is now held by CommiLink. '
-              'Request sent to ${widget.service.freelancerName}.',
+                  'Request sent to ${widget.service.freelancerName}.',
             ),
           ),
         );
@@ -115,6 +193,8 @@ class _RequestCommissionScreenState extends State<RequestCommissionScreen> {
       if (mounted) setState(() => _busy = false);
     }
   }
+
+  // ------------------------------------------------------------------- build
 
   @override
   Widget build(BuildContext context) {
@@ -143,41 +223,7 @@ class _RequestCommissionScreenState extends State<RequestCommissionScreen> {
                         const SizedBox(height: 6),
                         _buildBrief(),
                         const SizedBox(height: 16),
-                        for (final f in _refFiles)
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 8),
-                            child: InputChip(
-                              avatar: const Icon(Icons.attach_file_rounded,
-                                  size: 16, color: AppColors.wine700),
-                              label: Text(
-                                '${f.name} · ${fileSize(f.size)}',
-                                style: AppText.small12Medium,
-                              ),
-                              backgroundColor: AppColors.peach100,
-                              side: BorderSide.none,
-                              onDeleted: () =>
-                                  setState(() => _refFiles.remove(f)),
-                            ),
-                          ),
-                        GestureDetector(
-                          onTap: _busy ? null : _addRefFile,
-                          child: Row(
-                            children: [
-                              const Icon(
-                                Icons.attach_file_rounded,
-                                size: 18,
-                                color: AppColors.wine700,
-                              ),
-                              const SizedBox(width: 8),
-                              Text(
-                                'Add reference files',
-                                style: AppText.small12Medium.copyWith(
-                                  color: AppColors.wine700,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
+                        _buildReferences(),
                         const SizedBox(height: 16),
                         _buildPayment(service, balance),
                         const SizedBox(height: 16),
@@ -216,7 +262,8 @@ class _RequestCommissionScreenState extends State<RequestCommissionScreen> {
                           width: double.infinity,
                           height: 52,
                           child: OutlinedButton.icon(
-                            onPressed: _busy ? null : () => _topUp(shortfall),
+                            onPressed:
+                            _busy ? null : () => _openTopUp(shortfall),
                             icon: const Icon(
                               Icons.add_card_rounded,
                               size: 20,
@@ -254,6 +301,21 @@ class _RequestCommissionScreenState extends State<RequestCommissionScreen> {
     );
   }
 
+  IconData _categoryIcon(String category) {
+    switch (category) {
+      case 'Design':
+        return Icons.palette_outlined;
+      case 'Programming':
+        return Icons.smartphone_rounded;
+      case 'Video':
+        return Icons.videocam_outlined;
+      case 'Writing':
+        return Icons.edit_note_rounded;
+      default:
+        return Icons.work_outline_rounded;
+    }
+  }
+
   Widget _buildSummary(Service service) {
     return Container(
       padding: const EdgeInsets.all(14),
@@ -271,9 +333,9 @@ class _RequestCommissionScreenState extends State<RequestCommissionScreen> {
               color: AppColors.peach100,
               borderRadius: BorderRadius.circular(18),
             ),
-            child: const Icon(
-              Icons.work_outline_rounded,
-              size: 24,
+            child: Icon(
+              _categoryIcon(service.category),
+              size: 26,
               color: AppColors.wine700,
             ),
           ),
@@ -291,22 +353,7 @@ class _RequestCommissionScreenState extends State<RequestCommissionScreen> {
                 const SizedBox(height: 6),
                 Row(
                   children: [
-                    Container(
-                      width: 22,
-                      height: 22,
-                      alignment: Alignment.center,
-                      decoration: const BoxDecoration(
-                        color: AppColors.wine500,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Text(
-                        service.initials,
-                        style: AppText.caption11.copyWith(
-                          color: AppColors.textOnBrand,
-                          fontSize: 9,
-                        ),
-                      ),
-                    ),
+                    InitialsAvatar(name: service.freelancerName, size: 22),
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
@@ -371,6 +418,140 @@ class _RequestCommissionScreenState extends State<RequestCommissionScreen> {
               color: _showError ? AppColors.danger : AppColors.textTertiary,
             ),
           ),
+        ],
+      ),
+    );
+  }
+
+  /// Dashed drop area + the photos / files already added.
+  Widget _buildReferences() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Reference photos or files', style: AppText.small12Medium),
+        const SizedBox(height: 6),
+        GestureDetector(
+          onTap: _busy ? null : _showAttachSheet,
+          child: CustomPaint(
+            foregroundPainter: const _DashedRRectPainter(
+              color: AppColors.peach400,
+            ),
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(vertical: 20),
+              decoration: BoxDecoration(
+                color: AppColors.peach100.withValues(alpha: 0.5),
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: Column(
+                children: [
+                  const Icon(
+                    Icons.upload_file_rounded,
+                    size: 26,
+                    color: AppColors.wine700,
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    'Add photos or files',
+                    style: AppText.label14.copyWith(color: AppColors.wine700),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    'Up to $_maxFiles · optional',
+                    style: AppText.caption11,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        if (_refFiles.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              for (final f in _refFiles)
+                _isImage(f) ? _photoTile(f) : _fileTile(f),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _removeButton(PlatformFile f) {
+    return GestureDetector(
+      onTap: () => setState(() => _refFiles.remove(f)),
+      child: Container(
+        width: 22,
+        height: 22,
+        decoration: const BoxDecoration(
+          color: AppColors.wine700,
+          shape: BoxShape.circle,
+        ),
+        child: const Icon(
+          Icons.close_rounded,
+          size: 14,
+          color: AppColors.textOnBrand,
+        ),
+      ),
+    );
+  }
+
+  Widget _photoTile(PlatformFile f) {
+    return SizedBox(
+      width: 76,
+      height: 76,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned.fill(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: Image.memory(f.bytes!, fit: BoxFit.cover),
+            ),
+          ),
+          Positioned(top: -6, right: -6, child: _removeButton(f)),
+        ],
+      ),
+    );
+  }
+
+  Widget _fileTile(PlatformFile f) {
+    return Container(
+      constraints: const BoxConstraints(maxWidth: 220),
+      padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(
+            Icons.insert_drive_file_outlined,
+            size: 18,
+            color: AppColors.wine700,
+          ),
+          const SizedBox(width: 8),
+          Flexible(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  f.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.small12Medium,
+                ),
+                Text(fileSize(f.size), style: AppText.caption11),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          _removeButton(f),
         ],
       ),
     );
@@ -445,4 +626,37 @@ class _RequestCommissionScreenState extends State<RequestCommissionScreen> {
       ),
     );
   }
+}
+
+/// Dashed rounded rectangle border.
+class _DashedRRectPainter extends CustomPainter {
+  const _DashedRRectPainter({required this.color});
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.6;
+
+    final rect = (Offset.zero & size).deflate(0.8);
+    final path = Path()
+      ..addRRect(RRect.fromRectAndRadius(rect, const Radius.circular(18)));
+
+    const dash = 6.0;
+    const gap = 5.0;
+    for (final metric in path.computeMetrics()) {
+      double distance = 0;
+      while (distance < metric.length) {
+        final end = math.min(distance + dash, metric.length);
+        canvas.drawPath(metric.extractPath(distance, end), paint);
+        distance += dash + gap;
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _DashedRRectPainter old) => old.color != color;
 }

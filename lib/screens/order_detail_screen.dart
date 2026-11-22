@@ -110,6 +110,21 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     }
   }
 
+  String _ratingLabel(int stars) {
+    switch (stars) {
+      case 1:
+        return 'Poor';
+      case 2:
+        return 'Fair';
+      case 3:
+        return 'Good';
+      case 4:
+        return 'Great';
+      default:
+        return 'Excellent';
+    }
+  }
+
   void _toast(String text) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -178,7 +193,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
 
     if (ok == true) {
       await _run(
-        () => _state.release(order),
+            () => _state.release(order),
         'Payment released. Please leave a review.',
       );
     }
@@ -197,7 +212,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
 
     if (result != null) {
       await _run(
-        () => _state.dispute(order, result.$1, result.$2),
+            () => _state.dispute(order, result.$1, result.$2),
         'Report sent. Your payment stays on hold.',
       );
     }
@@ -212,7 +227,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
-      builder: (_) => _DeliverSheet(clientFirstName: order.clientName.split(' ').first),
+      builder: (_) =>
+          _DeliverSheet(clientFirstName: order.clientName.split(' ').first),
     );
     if (result == null) return;
 
@@ -223,6 +239,62 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
       await _state.deliver(order, result.note);
     }, 'Marked as delivered. ${order.clientName.split(' ').first} has been notified.');
     _loadFiles();
+  }
+
+  /// 20 · Client adds more evidence while the dispute is open.
+  Future<void> _addEvidence(Order order) async {
+    PlatformFile? picked;
+    try {
+      picked = await SocialState.instance.pickFile();
+    } on AppException catch (e) {
+      _toast(e.message);
+      return;
+    }
+    if (picked == null) return;
+    final file = picked;
+
+    final ok = await _run(
+          () => SocialState.instance.uploadOrderFile(order.id, 'dispute', file),
+      'Evidence added to your report.',
+    );
+    if (ok) _loadFiles();
+  }
+
+  /// 20/21 · Collapsed "Request & delivery" row opens the full details.
+  void _openDetailsSheet(Order order) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      builder: (_) => SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AppColors.border,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 18),
+              Text('Request & delivery', style: AppText.heading20),
+              const SizedBox(height: 14),
+              _buildDetails(order),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   /// Freelancer replies to a dispute (shown to the admin).
@@ -255,7 +327,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     controller.dispose();
     if (note == null || note.isEmpty) return;
     await _run(
-      () => SocialState.instance.respondToDispute(order.id, note),
+          () => SocialState.instance.respondToDispute(order.id, note),
       'Reply sent to CommiLink.',
     );
   }
@@ -278,7 +350,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
         ),
         content: Text(
           '${formatPeso(order.amount)} will be returned to the client\u2019s '
-          'wallet.',
+              'wallet.',
           style: AppText.body14,
         ),
         actions: [
@@ -295,8 +367,10 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     );
     if (ok == true) {
       await _run(
-        () => _state.cancel(order),
-        asFreelancer ? 'Request declined. Client refunded.' : 'Request cancelled. Money returned to your wallet.',
+            () => _state.cancel(order),
+        asFreelancer
+            ? 'Request declined. Client refunded.'
+            : 'Request cancelled. Money returned to your wallet.',
       );
     }
   }
@@ -313,17 +387,22 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
               return const Center(child: Text('Order not found'));
             }
 
+            final collapsed = order.status == 'Disputed' ||
+                order.status == 'Refunded' ||
+                order.status == 'Completed';
+
             return Column(
               children: [
                 AppTopBar(
                   title: 'Commission',
-                  trailing: _isAdmin && !_isClient(order) && !_isFreelancer(order)
+                  trailing:
+                  _isAdmin && !_isClient(order) && !_isFreelancer(order)
                       ? null
                       : RoundIconButton(
-                          icon: Icons.chat_bubble_outline_rounded,
-                          tooltip: 'Message',
-                          onTap: _openChat,
-                        ),
+                    icon: Icons.chat_bubble_outline_rounded,
+                    tooltip: 'Message',
+                    onTap: _openChat,
+                  ),
                 ),
                 Expanded(
                   child: SingleChildScrollView(
@@ -333,13 +412,15 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                       children: [
                         _buildSummary(order),
                         const SizedBox(height: 14),
-                        _buildDetails(order),
+                        collapsed
+                            ? _buildDetailsRow(order)
+                            : _buildDetails(order),
+                        const SizedBox(height: 14),
+                        _buildNote(order),
                         if (order.disputedAt != null) ...[
                           const SizedBox(height: 14),
                           _buildDisputeTimeline(order),
                         ],
-                        const SizedBox(height: 14),
-                        _buildNote(order),
                         if (order.status == 'Completed' &&
                             (_isClient(order) || order.rating != null)) ...[
                           const SizedBox(height: 14),
@@ -459,12 +540,46 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
   }
 
   Widget _stepDot(int index, int stage, String status) {
+    final refunded = status == 'Refunded';
     final done = index <= stage;
-    final bad = (status == 'Disputed' || status == 'Refunded') && index == 2;
+    final bad = refunded && index == 2;
+    final current = !refunded && index == stage + 1;
 
-    final Color color = bad
-        ? AppColors.danger
-        : (done ? AppColors.wine700 : AppColors.border);
+    Widget dot;
+    if (current) {
+      dot = Container(
+        width: 22,
+        height: 22,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: AppColors.peach100,
+          shape: BoxShape.circle,
+          border: Border.all(color: AppColors.peach400, width: 2),
+        ),
+        child: Container(
+          width: 6,
+          height: 6,
+          decoration: const BoxDecoration(
+            color: AppColors.wine700,
+            shape: BoxShape.circle,
+          ),
+        ),
+      );
+    } else {
+      final Color color = bad
+          ? AppColors.danger
+          : (done ? AppColors.wine700 : AppColors.border);
+      dot = Container(
+        width: 22,
+        height: 22,
+        decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        child: Icon(
+          bad ? Icons.priority_high_rounded : Icons.check_rounded,
+          size: 14,
+          color: done || bad ? AppColors.textOnBrand : AppColors.surface,
+        ),
+      );
+    }
 
     return Column(
       children: [
@@ -478,18 +593,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                     : (index <= stage ? AppColors.wine700 : AppColors.border),
               ),
             ),
-            Container(
-              width: 22,
-              height: 22,
-              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-              child: Icon(
-                bad ? Icons.priority_high_rounded : Icons.check_rounded,
-                size: 14,
-                color: done || bad
-                    ? AppColors.textOnBrand
-                    : AppColors.surface,
-              ),
-            ),
+            dot,
             Expanded(
               child: Container(
                 height: 2,
@@ -506,7 +610,9 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
           textAlign: TextAlign.center,
           style: AppText.caption11.copyWith(
             fontSize: 10,
-            color: done ? AppColors.textPrimary : AppColors.textTertiary,
+            color: (done || current)
+                ? AppColors.textPrimary
+                : AppColors.textTertiary,
           ),
         ),
       ],
@@ -570,8 +676,90 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     );
   }
 
+  /// 20/21 · "Request & delivery" collapsed row.
+  Widget _buildDetailsRow(Order order) {
+    final shown = _files.where((f) => f.kind != 'chat').toList();
+    final subtitle =
+    shown.isEmpty ? 'Tap to view the request' : shown.first.label;
+
+    return Material(
+      color: AppColors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(22),
+        side: const BorderSide(color: AppColors.border),
+      ),
+      child: InkWell(
+        customBorder: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(22),
+        ),
+        onTap: () => _openDetailsSheet(order),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              const Icon(
+                Icons.attach_file_rounded,
+                size: 20,
+                color: AppColors.wine700,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Request & delivery', style: AppText.label14),
+                    Text(
+                      subtitle,
+                      style: AppText.small12,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(
+                Icons.chevron_right_rounded,
+                size: 20,
+                color: AppColors.textTertiary,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildDisputeTimeline(Order order) {
     final resolved = order.status != 'Disputed';
+    final responded = order.disputeResponse != null;
+    final asFreelancer = _isFreelancer(order);
+    final freelancerFirst = order.service.freelancerName.split(' ').first;
+
+    final String responseTitle;
+    final String responseSub;
+    if (responded) {
+      responseTitle = asFreelancer ? 'You responded' : '$freelancerFirst responded';
+      responseSub = order.disputeResponse!;
+    } else {
+      responseTitle =
+      asFreelancer ? 'Waiting for your reply' : 'Waiting for $freelancerFirst';
+      responseSub = asFreelancer
+          ? 'Reply to the report so CommiLink can review'
+          : 'No reply from the freelancer yet';
+    }
+
+    final String decisionSub;
+    if (!resolved) {
+      decisionSub = 'Admin decides: release or refund';
+    } else if (order.status == 'Refunded') {
+      decisionSub = asFreelancer
+          ? 'Decision: refunded to the client'
+          : 'Decision: refunded to your wallet';
+    } else {
+      decisionSub = asFreelancer
+          ? 'Decision: released to you'
+          : 'Decision: released to the freelancer';
+    }
 
     Widget row(String title, String sub, {required bool done}) {
       return Padding(
@@ -582,9 +770,13 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
             Container(
               width: 24,
               height: 24,
+              alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: done ? AppColors.wine700 : AppColors.peach100,
                 shape: BoxShape.circle,
+                border: done
+                    ? null
+                    : Border.all(color: AppColors.peach400, width: 2),
               ),
               child: done
                   ? const Icon(
@@ -604,7 +796,12 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(title, style: AppText.label14),
-                  Text(sub, style: AppText.caption11),
+                  Text(
+                    sub,
+                    style: AppText.caption11,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ],
               ),
             ),
@@ -624,13 +821,10 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
             '${shortDate(order.disputedAt!)} · ${order.disputeReason}',
             done: true,
           ),
+          row(responseTitle, responseSub, done: responded),
           row(
             resolved ? 'Reviewed by CommiLink' : 'Under review by CommiLink',
-            resolved
-                ? (order.status == 'Refunded'
-                ? 'Decision: refunded to your wallet'
-                : 'Decision: released to the freelancer')
-                : 'Admin decides: release or refund',
+            decisionSub,
             done: resolved,
           ),
         ],
@@ -645,6 +839,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     Color fg = AppColors.wine700;
 
     final forFreelancer = _isFreelancer(order);
+    final clientFirst = order.clientName.split(' ').first;
 
     switch (order.status) {
       case 'Requested' when forFreelancer:
@@ -652,8 +847,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
             'is already held by CommiLink. Accept to start working.';
         break;
       case 'In progress' when forFreelancer:
-        text = 'Deliver the work when it is ready. You are paid when the '
-            'client confirms.';
+        text = 'CommiLink is holding ${formatPeso(order.amount)}. It is '
+            'released to you once $clientFirst confirms the work.';
         break;
       case 'Delivered' when forFreelancer:
         text = 'Waiting for ${order.clientName} to confirm and release '
@@ -672,8 +867,12 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
             'happy, or report a problem.';
         break;
       case 'Disputed':
-        text = 'Your payment stays on hold while CommiLink reviews the '
-            'report.';
+        icon = Icons.gavel_rounded;
+        text = 'Payment on hold. Dispute ${disputeCode(order.disputeNumber)} '
+            'is being reviewed by CommiLink \u2014 expect an update within '
+            '48 hours.';
+        bg = AppColors.dangerBg;
+        fg = AppColors.danger;
         break;
       case 'Refunded':
         icon = Icons.replay_rounded;
@@ -687,8 +886,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
         icon = Icons.check_circle_outline_rounded;
         text = forFreelancer
             ? '${formatPeso(order.amount)} was added to your wallet.'
-            : 'Payment released to ${order.service.freelancerName}. '
-                'Thank you for using CommiLink.';
+            : '${formatPeso(order.amount)} was released to '
+            '${order.service.freelancerName}. Thanks for using CommiLink!';
         bg = const Color(0xFFDDF0E6);
         fg = _green;
     }
@@ -741,6 +940,11 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                     ),
                   ),
                 ),
+              const SizedBox(width: 4),
+              Text(
+                _ratingLabel(rating),
+                style: AppText.label14.copyWith(color: AppColors.wine700),
+              ),
             ],
           ),
           const SizedBox(height: 12),
@@ -749,7 +953,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
               order.review!.isEmpty ? 'Thanks for rating!' : order.review!,
               style: AppText.body14.copyWith(color: AppColors.textSecondary),
             )
-          else ...[
+          else
             TextField(
               controller: _reviewController,
               maxLines: 3,
@@ -761,7 +965,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                   color: AppColors.textTertiary,
                 ),
                 filled: true,
-                fillColor: AppColors.muted,
+                fillColor: AppColors.surface,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(16),
                   borderSide: const BorderSide(color: AppColors.border),
@@ -776,22 +980,6 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                 ),
               ),
             ),
-            const SizedBox(height: 12),
-            CtaButton(
-              label: 'Submit review',
-              height: 52,
-              onPressed: _busy || !_isClient(order)
-                  ? null
-                  : () => _run(
-                        () => _state.submitReview(
-                          order,
-                          _stars,
-                          _reviewController.text.trim(),
-                        ),
-                        'Thanks for your review!',
-                      ),
-            ),
-          ],
         ],
       ),
     );
@@ -815,9 +1003,9 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                 onPressed: _busy
                     ? null
                     : () => _run(
-                          () => _state.accept(order),
-                          'Order accepted. Time to get to work!',
-                        ),
+                      () => _state.accept(order),
+                  'Order accepted. Time to get to work!',
+                ),
               ),
               const SizedBox(height: 6),
               TextButton(
@@ -832,7 +1020,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
         } else if (client) {
           content = _outlineButton(
             'Cancel request',
-            () => _confirmCancel(order),
+                () => _confirmCancel(order),
           );
         }
         break;
@@ -893,7 +1081,58 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
             order.disputeResponse == null
                 ? 'Reply to the report'
                 : 'Edit your reply',
-            () => _openDisputeReply(order),
+                () => _openDisputeReply(order),
+          );
+        } else if (client) {
+          final first = order.service.freelancerName.split(' ').first;
+          content = Row(
+            children: [
+              Expanded(
+                child: SizedBox(
+                  height: 52,
+                  child: OutlinedButton(
+                    onPressed: _busy ? null : () => _addEvidence(order),
+                    style: OutlinedButton.styleFrom(
+                      side: const BorderSide(
+                          color: AppColors.wine700, width: 1.5),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                    child: Text(
+                      'Add evidence',
+                      style: AppText.label14.copyWith(color: AppColors.wine700),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: CtaButton(
+                  label: 'Message $first',
+                  height: 52,
+                  onPressed: _openChat,
+                ),
+              ),
+            ],
+          );
+        }
+        break;
+      case 'Completed':
+        if (client && order.rating == null) {
+          content = CtaButton(
+            label: 'Submit review',
+            icon: Icons.send_rounded,
+            onPressed: _busy
+                ? null
+                : () => _run(
+                  () => _state.submitReview(
+                order,
+                _stars,
+                _reviewController.text.trim(),
+              ),
+              'Thanks for your review!',
+            ),
           );
         }
         break;
@@ -1079,6 +1318,7 @@ class _ReportSheetState extends State<_ReportSheet> {
     );
   }
 }
+
 /// What the freelancer filled in on the Deliver sheet.
 class _DeliveryDraft {
   const _DeliveryDraft(this.note, this.files);
@@ -1167,7 +1407,7 @@ class _DeliverSheetState extends State<_DeliverSheet> {
               decoration: InputDecoration(
                 hintText: 'e.g. Final build and source code are in the zip.',
                 hintStyle:
-                    AppText.body14.copyWith(color: AppColors.textTertiary),
+                AppText.body14.copyWith(color: AppColors.textTertiary),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(18),
                   borderSide: const BorderSide(color: AppColors.wine700),
@@ -1179,7 +1419,7 @@ class _DeliverSheetState extends State<_DeliverSheet> {
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(18),
                   borderSide:
-                      const BorderSide(color: AppColors.wine700, width: 1.5),
+                  const BorderSide(color: AppColors.wine700, width: 1.5),
                 ),
               ),
             ),
@@ -1234,7 +1474,7 @@ class _DeliverSheetState extends State<_DeliverSheet> {
                   Expanded(
                     child: Text(
                       '$name has 3 days to confirm or report a problem. '
-                      'Payment is released once $name confirms.',
+                          'Payment is released once $name confirms.',
                       style: AppText.small12.copyWith(color: AppColors.wine700),
                     ),
                   ),
@@ -1259,7 +1499,7 @@ class _DeliverSheetState extends State<_DeliverSheet> {
                       child: Text(
                         'Cancel',
                         style:
-                            AppText.label14.copyWith(color: AppColors.wine700),
+                        AppText.label14.copyWith(color: AppColors.wine700),
                       ),
                     ),
                   ),

@@ -7,10 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'app_state.dart';
 
-/// NEW FILE · Data for Messages, Chat, Alerts, Network and order files.
-/// Tables/views used (see supabase/schema_v2.sql):
-///   conversations, messages, notifications, order_files,
-///   freelancer_directory, storage bucket "order-files".
+/// Data for Messages, Chat, Alerts, Network and order files.
 
 DateTime _date(dynamic v) => DateTime.parse(v as String).toLocal();
 
@@ -79,15 +76,15 @@ class OrderFile {
   });
 
   factory OrderFile.fromMap(Map<String, dynamic> m) => OrderFile(
-        id: m['id'] as String,
-        orderId: m['order_id'] as String,
-        uploadedBy: m['uploaded_by'] as String,
-        kind: m['kind'] as String,
-        path: m['path'] as String,
-        name: m['name'] as String,
-        sizeBytes: ((m['size_bytes'] ?? 0) as num).toInt(),
-        createdAt: _date(m['created_at']),
-      );
+    id: m['id'] as String,
+    orderId: m['order_id'] as String,
+    uploadedBy: m['uploaded_by'] as String,
+    kind: m['kind'] as String,
+    path: m['path'] as String,
+    name: m['name'] as String,
+    sizeBytes: ((m['size_bytes'] ?? 0) as num).toInt(),
+    createdAt: _date(m['created_at']),
+  );
 
   final String id;
   final String orderId;
@@ -120,19 +117,19 @@ class Conversation {
   });
 
   factory Conversation.fromMap(Map<String, dynamic> m) => Conversation(
-        orderId: m['order_id'] as String,
-        status: (m['status'] ?? '') as String,
-        amount: ((m['amount'] ?? 0) as num).toInt(),
-        clientId: m['client_id'] as String,
-        freelancerId: m['freelancer_id'] as String,
-        clientName: (m['client_name'] ?? '') as String,
-        freelancerName: (m['freelancer_name'] ?? '') as String,
-        serviceTitle: (m['service_title'] ?? '') as String,
-        lastBody: m['last_body'] as String?,
-        lastHasFile: (m['last_has_file'] ?? false) as bool,
-        lastAt: _date(m['last_at']),
-        unreadCount: ((m['unread_count'] ?? 0) as num).toInt(),
-      );
+    orderId: m['order_id'] as String,
+    status: (m['status'] ?? '') as String,
+    amount: ((m['amount'] ?? 0) as num).toInt(),
+    clientId: m['client_id'] as String,
+    freelancerId: m['freelancer_id'] as String,
+    clientName: (m['client_name'] ?? '') as String,
+    freelancerName: (m['freelancer_name'] ?? '') as String,
+    serviceTitle: (m['service_title'] ?? '') as String,
+    lastBody: m['last_body'] as String?,
+    lastHasFile: (m['last_has_file'] ?? false) as bool,
+    lastAt: _date(m['last_at']),
+    unreadCount: ((m['unread_count'] ?? 0) as num).toInt(),
+  );
 
   final String orderId;
   final String status;
@@ -170,16 +167,16 @@ class ChatMessage {
   });
 
   factory ChatMessage.fromMap(Map<String, dynamic> m) => ChatMessage(
-        id: m['id'] as String,
-        orderId: m['order_id'] as String,
-        senderId: m['sender_id'] as String,
-        body: (m['body'] ?? '') as String,
-        createdAt: _date(m['created_at']),
-        readAt: m['read_at'] == null ? null : _date(m['read_at']),
-        file: m['order_files'] == null
-            ? null
-            : OrderFile.fromMap(m['order_files'] as Map<String, dynamic>),
-      );
+    id: m['id'] as String,
+    orderId: m['order_id'] as String,
+    senderId: m['sender_id'] as String,
+    body: (m['body'] ?? '') as String,
+    createdAt: _date(m['created_at']),
+    readAt: m['read_at'] == null ? null : _date(m['read_at']),
+    file: m['order_files'] == null
+        ? null
+        : OrderFile.fromMap(m['order_files'] as Map<String, dynamic>),
+  );
 
   final String id;
   final String orderId;
@@ -202,14 +199,14 @@ class AppAlert {
   });
 
   factory AppAlert.fromMap(Map<String, dynamic> m) => AppAlert(
-        id: m['id'] as String,
-        kind: (m['kind'] ?? '') as String,
-        title: (m['title'] ?? '') as String,
-        body: (m['body'] ?? '') as String,
-        orderId: m['order_id'] as String?,
-        createdAt: _date(m['created_at']),
-        readAt: m['read_at'] == null ? null : _date(m['read_at']),
-      );
+    id: m['id'] as String,
+    kind: (m['kind'] ?? '') as String,
+    title: (m['title'] ?? '') as String,
+    body: (m['body'] ?? '') as String,
+    orderId: m['order_id'] as String?,
+    createdAt: _date(m['created_at']),
+    readAt: m['read_at'] == null ? null : _date(m['read_at']),
+  );
 
   final String id;
   final String kind;
@@ -236,18 +233,18 @@ class Freelancer {
   });
 
   factory Freelancer.fromMap(Map<String, dynamic> m) => Freelancer(
-        id: m['id'] as String,
-        fullName: (m['full_name'] ?? '') as String,
-        headline: (m['headline'] ?? '') as String,
-        avatarUrl: m['avatar_url'] as String?,
-        rating: ((m['rating'] ?? 0) as num).toDouble(),
-        reviewCount: ((m['review_count'] ?? 0) as num).toInt(),
-        jobsDone: ((m['jobs_done'] ?? 0) as num).toInt(),
-        categories: ((m['categories'] ?? const []) as List)
-            .map((e) => e.toString())
-            .toList(),
-        serviceCount: ((m['service_count'] ?? 0) as num).toInt(),
-      );
+    id: m['id'] as String,
+    fullName: (m['full_name'] ?? '') as String,
+    headline: (m['headline'] ?? '') as String,
+    avatarUrl: m['avatar_url'] as String?,
+    rating: ((m['rating'] ?? 0) as num).toDouble(),
+    reviewCount: ((m['review_count'] ?? 0) as num).toInt(),
+    jobsDone: ((m['jobs_done'] ?? 0) as num).toInt(),
+    categories: ((m['categories'] ?? const []) as List)
+        .map((e) => e.toString())
+        .toList(),
+    serviceCount: ((m['service_count'] ?? 0) as num).toInt(),
+  );
 
   final String id;
   final String fullName;
@@ -273,15 +270,20 @@ class SocialState {
   String? get myId => _db.auth.currentUser?.id;
 
   final ValueNotifier<List<Conversation>> conversations =
-      ValueNotifier<List<Conversation>>([]);
+  ValueNotifier<List<Conversation>>([]);
   final ValueNotifier<List<AppAlert>> alerts = ValueNotifier<List<AppAlert>>([]);
+
+  /// Order ids of chats I archived (per user).
+  final ValueNotifier<Set<String>> archivedIds =
+  ValueNotifier<Set<String>>(<String>{});
 
   /// Bumped whenever a chat message arrives, so open chats can reload.
   final ValueNotifier<int> messageTick = ValueNotifier<int>(0);
 
   int get unreadAlerts => alerts.value.where((a) => a.isUnread).length;
-  int get unreadMessages =>
-      conversations.value.fold(0, (sum, c) => sum + c.unreadCount);
+  int get unreadMessages => conversations.value
+      .where((c) => !archivedIds.value.contains(c.orderId))
+      .fold(0, (sum, c) => sum + c.unreadCount);
 
   RealtimeChannel? _channel;
   Timer? _debounce;
@@ -319,17 +321,17 @@ class SocialState {
     _channel = _db
         .channel('social-${myId ?? 'anon'}')
         .onPostgresChanges(
-          event: PostgresChangeEvent.insert,
-          schema: 'public',
-          table: 'messages',
-          callback: onChange,
-        )
+      event: PostgresChangeEvent.insert,
+      schema: 'public',
+      table: 'messages',
+      callback: onChange,
+    )
         .onPostgresChanges(
-          event: PostgresChangeEvent.all,
-          schema: 'public',
-          table: 'notifications',
-          callback: onChange,
-        )
+      event: PostgresChangeEvent.all,
+      schema: 'public',
+      table: 'notifications',
+      callback: onChange,
+    )
         .subscribe();
   }
 
@@ -340,50 +342,75 @@ class SocialState {
     }
     conversations.value = [];
     alerts.value = [];
+    archivedIds.value = <String>{};
   }
 
   Future<void> refresh() => _guard(() async {
-        if (myId == null) return;
-        final results = await Future.wait<dynamic>([
-          _db.from('conversations').select().order('last_at', ascending: false),
-          _db
-              .from('notifications')
-              .select()
-              .order('created_at', ascending: false)
-              .limit(100),
-        ]);
-        conversations.value = (results[0] as List)
-            .map((m) => Conversation.fromMap(m as Map<String, dynamic>))
-            .toList();
-        alerts.value = (results[1] as List)
-            .map((m) => AppAlert.fromMap(m as Map<String, dynamic>))
-            .toList();
+    if (myId == null) return;
+    final results = await Future.wait<dynamic>([
+      _db.from('conversations').select().order('last_at', ascending: false),
+      _db
+          .from('notifications')
+          .select()
+          .order('created_at', ascending: false)
+          .limit(100),
+      _db.from('archived_chats').select('order_id'),
+    ]);
+    conversations.value = (results[0] as List)
+        .map((m) => Conversation.fromMap(m as Map<String, dynamic>))
+        .toList();
+    alerts.value = (results[1] as List)
+        .map((m) => AppAlert.fromMap(m as Map<String, dynamic>))
+        .toList();
+    archivedIds.value = (results[2] as List)
+        .map((m) => (m as Map<String, dynamic>)['order_id'] as String)
+        .toSet();
+  });
+
+  // ------------------------------------------------------------- archive
+
+  /// Archive (true) or unarchive (false) chats for me only.
+  Future<void> setArchived(Set<String> orderIds, bool archive) =>
+      _guard(() async {
+        if (orderIds.isEmpty) return;
+        if (archive) {
+          await _db.from('archived_chats').upsert([
+            for (final id in orderIds) {'user_id': myId, 'order_id': id},
+          ]);
+        } else {
+          await _db
+              .from('archived_chats')
+              .delete()
+              .eq('user_id', myId!)
+              .inFilter('order_id', orderIds.toList());
+        }
+        await refresh();
       });
 
   // ------------------------------------------------------------- chat
 
   Future<List<ChatMessage>> loadMessages(String orderId) => _guard(() async {
-        final rows = await _db
-            .from('messages')
-            .select('*, order_files!messages_file_fk(*)')
-            .eq('order_id', orderId)
-            .order('created_at', ascending: true);
-        return (rows as List)
-            .map((m) => ChatMessage.fromMap(m as Map<String, dynamic>))
-            .toList();
-      });
+    final rows = await _db
+        .from('messages')
+        .select('*, order_files!messages_file_fk(*)')
+        .eq('order_id', orderId)
+        .order('created_at', ascending: true);
+    return (rows as List)
+        .map((m) => ChatMessage.fromMap(m as Map<String, dynamic>))
+        .toList();
+  });
 
   Future<void> markChatRead(String orderId) => _guard(() async {
-        await _db.rpc('mark_chat_read', params: {'p_order_id': orderId});
-        await refresh();
-      });
+    await _db.rpc('mark_chat_read', params: {'p_order_id': orderId});
+    await refresh();
+  });
 
   /// Sends a text message, optionally with a file the user picked.
   Future<void> sendMessage(
-    String orderId,
-    String text, {
-    PlatformFile? file,
-  }) =>
+      String orderId,
+      String text, {
+        PlatformFile? file,
+      }) =>
       _guard(() async {
         String? fileId;
         if (file != null) {
@@ -419,83 +446,82 @@ class SocialState {
   }
 
   Future<OrderFile> uploadOrderFile(
-    String orderId,
-    String kind,
-    PlatformFile file,
-  ) =>
+      String orderId,
+      String kind,
+      PlatformFile file,
+      ) =>
       _guard(() async {
         final safeName = file.name.replaceAll(RegExp(r'[^A-Za-z0-9._-]'), '_');
         final path =
             '$orderId/${DateTime.now().millisecondsSinceEpoch}_$safeName';
         await _db.storage.from('order-files').uploadBinary(
-              path,
-              file.bytes!,
-              fileOptions: const FileOptions(upsert: false),
-            );
+          path,
+          file.bytes!,
+          fileOptions: const FileOptions(upsert: false),
+        );
         final row = await _db
             .from('order_files')
             .insert({
-              'order_id': orderId,
-              'uploaded_by': myId,
-              'kind': kind,
-              'path': path,
-              'name': file.name,
-              'size_bytes': file.size,
-            })
+          'order_id': orderId,
+          'uploaded_by': myId,
+          'kind': kind,
+          'path': path,
+          'name': file.name,
+          'size_bytes': file.size,
+        })
             .select()
             .single();
         return OrderFile.fromMap(row);
       });
 
   Future<List<OrderFile>> loadOrderFiles(String orderId) => _guard(() async {
-        final rows = await _db
-            .from('order_files')
-            .select()
-            .eq('order_id', orderId)
-            .order('created_at', ascending: true);
-        return (rows as List)
-            .map((m) => OrderFile.fromMap(m as Map<String, dynamic>))
-            .toList();
-      });
+    final rows = await _db
+        .from('order_files')
+        .select()
+        .eq('order_id', orderId)
+        .order('created_at', ascending: true);
+    return (rows as List)
+        .map((m) => OrderFile.fromMap(m as Map<String, dynamic>))
+        .toList();
+  });
 
-  /// Opens a file in the phone's browser/viewer using a link that
-  /// works for 10 minutes (the bucket is private).
+  /// Opens a file using a link that works for 10 minutes (private bucket).
   Future<void> openFile(OrderFile file) => _guard(() async {
-        final url = await _db.storage
-            .from('order-files')
-            .createSignedUrl(file.path, 600);
-        final ok = await launchUrl(
-          Uri.parse(url),
-          mode: LaunchMode.externalApplication,
-        );
-        if (!ok) throw AppException('No app on this phone can open that file.');
-      });
+    final url = await _db.storage
+        .from('order-files')
+        .createSignedUrl(file.path, 600);
+    final ok = await launchUrl(
+      Uri.parse(url),
+      mode: LaunchMode.externalApplication,
+    );
+    if (!ok) throw AppException('No app on this phone can open that file.');
+  });
 
   // ------------------------------------------------------------- alerts
 
   Future<void> markAllAlertsRead() => _guard(() async {
-        await _db.rpc('mark_alerts_read');
-        await refresh();
-      });
+    await _db.rpc('mark_alerts_read');
+    await refresh();
+  });
 
   Future<void> markAlertRead(AppAlert alert) => _guard(() async {
-        if (!alert.isUnread) return;
-        await _db.rpc('mark_alerts_read', params: {'p_id': alert.id});
-        await refresh();
-      });
+    if (!alert.isUnread) return;
+    await _db.rpc('mark_alerts_read', params: {'p_id': alert.id});
+    await refresh();
+  });
 
   // ------------------------------------------------------------- network
 
   Future<List<Freelancer>> loadFreelancers() => _guard(() async {
-        final rows = await _db
-            .from('freelancer_directory')
-            .select()
-            .order('rating', ascending: false)
-            .order('jobs_done', ascending: false);
-        return (rows as List)
-            .map((m) => Freelancer.fromMap(m as Map<String, dynamic>))
-            .toList();
-      });
+    final rows = await _db
+        .from('freelancer_directory')
+        .select()
+        .order('rating', ascending: false)
+        .order('jobs_done', ascending: false);
+    return (rows as List)
+        .map((m) => Freelancer.fromMap(m as Map<String, dynamic>))
+        .toList();
+  });
 
   // ------------------------------------------------------------- disputes
 

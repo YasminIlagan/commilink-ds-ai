@@ -17,6 +17,7 @@ dependencies:
   supabase_flutter: ^2.8.0   # backend: login, database, storage
   file_picker: ^10.0.0       # attach files (chat, delivery, reference files)
   url_launcher: ^6.3.0       # open attached files
+  flutter_svg: ^2.0.10+1     # for the logo
 
 dev_dependencies:
   flutter_test:
@@ -26,3 +27,5 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/images/

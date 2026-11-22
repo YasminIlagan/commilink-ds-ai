@@ -3,7 +3,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'config/supabase_config.dart';
 import 'data/app_state.dart';
-import 'screens/main_shell.dart';
 import 'screens/welcome_screen.dart';
 import 'theme/app_theme.dart';
 
@@ -20,7 +19,7 @@ Future<void> main() async {
     anonKey: SupabaseConfig.anonKey,
   );
 
-  // If the user was already signed in, load their data before showing Home.
+  // If the user was already signed in, load their data first.
   await AppState.instance.init();
 
   runApp(const CommiLinkApp());
@@ -31,13 +30,12 @@ class CommiLinkApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final signedIn = AppState.instance.isSignedIn;
-
     return MaterialApp(
       title: 'CommiLink',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
-      home: signedIn ? const MainShell() : const WelcomeScreen(),
+      // Welcome is always first. It offers "Continue as ..." if signed in.
+      home: const WelcomeScreen(),
     );
   }
 }
@@ -58,8 +56,8 @@ class _SetupRequiredApp extends StatelessWidget {
             child: Center(
               child: Text(
                 'CommiLink is not connected to its database yet.\n\n'
-                'Open lib/config/supabase_config.dart and paste your '
-                'Supabase Project URL and anon key, then restart the app.',
+                    'Open lib/config/supabase_config.dart and paste your '
+                    'Supabase Project URL and anon key, then restart the app.',
                 textAlign: TextAlign.center,
                 style: AppText.body14,
               ),

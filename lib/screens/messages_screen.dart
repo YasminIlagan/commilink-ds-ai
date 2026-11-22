@@ -8,8 +8,8 @@ import '../widgets/initials_avatar.dart';
 import '../widgets/round_icon_button.dart';
 import 'chat_screen.dart';
 
-/// NEW PAGE · 22 · Messages (Figma node 11:1183)
-/// One conversation per commission. Data: `conversations` view.
+/// PAGE 22 · Messages. One conversation per commission.
+/// Select mode + archive (long-press a chat, or tap the checklist icon).
 class MessagesScreen extends StatefulWidget {
   const MessagesScreen({super.key});
 
@@ -21,6 +21,10 @@ class _MessagesScreenState extends State<MessagesScreen> {
   final _social = SocialState.instance;
   final _searchController = TextEditingController();
   String _query = '';
+
+  bool _selecting = false;
+  bool _showArchived = false;
+  final Set<String> _selected = {};
 
   @override
   void dispose() {
@@ -46,6 +50,39 @@ class _MessagesScreenState extends State<MessagesScreen> {
     Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => ChatScreen(orderId: orderId)),
     );
+  }
+
+  void _toggle(String id) {
+    setState(() {
+      if (_selected.contains(id)) {
+        _selected.remove(id);
+      } else {
+        _selected.add(id);
+      }
+    });
+  }
+
+  void _exitSelect() {
+    setState(() {
+      _selecting = false;
+      _selected.clear();
+    });
+  }
+
+  Future<void> _archiveSelected() async {
+    if (_selected.isEmpty) {
+      _toast('Select a chat first.');
+      return;
+    }
+    final ids = {..._selected};
+    final wasArchived = _showArchived;
+    try {
+      await _social.setArchived(ids, !wasArchived);
+      _toast(wasArchived ? 'Moved back to Messages.' : 'Chat archived.');
+      _exitSelect();
+    } on AppException catch (e) {
+      _toast(e.message);
+    }
   }
 
   /// Compose button: pick which commission to message about.
@@ -90,23 +127,54 @@ class _MessagesScreenState extends State<MessagesScreen> {
     );
   }
 
+  Widget _tab(String label, bool archivedTab) {
+    final selected = _showArchived == archivedTab;
+    return ChoiceChip(
+      label: Text(
+        label,
+        style: AppText.small12Medium.copyWith(
+          color: selected ? AppColors.textOnBrand : AppColors.textSecondary,
+        ),
+      ),
+      selected: selected,
+      showCheckmark: false,
+      selectedColor: AppColors.wine700,
+      backgroundColor: AppColors.surface,
+      side: selected ? BorderSide.none : const BorderSide(color: AppColors.border),
+      shape: const StadiumBorder(),
+      onSelected: (_) => setState(() {
+        _showArchived = archivedTab;
+        _selecting = false;
+        _selected.clear();
+      }),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return SafeArea(
       bottom: false,
-      child: ValueListenableBuilder<List<Conversation>>(
-        valueListenable: _social.conversations,
-        builder: (context, all, _) {
+      child: AnimatedBuilder(
+        animation: Listenable.merge([_social.conversations, _social.archivedIds]),
+        builder: (context, _) {
           final me = _social.myId;
+          final everything = _social.conversations.value;
+          final archived = _social.archivedIds.value;
+          final active = everything
+              .where((c) => !archived.contains(c.orderId))
+              .toList();
+          final all = everything
+              .where((c) => archived.contains(c.orderId) == _showArchived)
+              .toList();
           final q = _query.trim().toLowerCase();
           final list = q.isEmpty
               ? all
               : all
-                  .where((c) =>
-                      c.otherName(me).toLowerCase().contains(q) ||
-                      c.serviceTitle.toLowerCase().contains(q) ||
-                      c.preview.toLowerCase().contains(q))
-                  .toList();
+              .where((c) =>
+          c.otherName(me).toLowerCase().contains(q) ||
+              c.serviceTitle.toLowerCase().contains(q) ||
+              c.preview.toLowerCase().contains(q))
+              .toList();
 
           return RefreshIndicator(
             color: AppColors.wine700,
@@ -121,7 +189,12 @@ class _MessagesScreenState extends State<MessagesScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Messages', style: AppText.heading24),
+                          Text(
+                            _selecting
+                                ? '${_selected.length} selected'
+                                : (_showArchived ? 'Archived' : 'Messages'),
+                            style: AppText.heading24,
+                          ),
                           const SizedBox(height: 2),
                           Text(
                             'Chats are linked to each commission',
@@ -130,11 +203,33 @@ class _MessagesScreenState extends State<MessagesScreen> {
                         ],
                       ),
                     ),
-                    RoundIconButton(
-                      icon: Icons.edit_outlined,
-                      tooltip: 'New message',
-                      onTap: () => _startChat(all),
-                    ),
+                    if (_selecting) ...[
+                      RoundIconButton(
+                        icon: _showArchived
+                            ? Icons.unarchive_outlined
+                            : Icons.archive_outlined,
+                        tooltip: _showArchived ? 'Unarchive' : 'Archive',
+                        onTap: _archiveSelected,
+                      ),
+                      const SizedBox(width: 8),
+                      RoundIconButton(
+                        icon: Icons.close_rounded,
+                        tooltip: 'Cancel',
+                        onTap: _exitSelect,
+                      ),
+                    ] else ...[
+                      RoundIconButton(
+                        icon: Icons.checklist_rounded,
+                        tooltip: 'Select',
+                        onTap: () => setState(() => _selecting = true),
+                      ),
+                      const SizedBox(width: 8),
+                      RoundIconButton(
+                        icon: Icons.add_comment_outlined,
+                        tooltip: 'New message',
+                        onTap: () => _startChat(active),
+                      ),
+                    ],
                   ],
                 ),
                 const SizedBox(height: 18),
@@ -143,14 +238,26 @@ class _MessagesScreenState extends State<MessagesScreen> {
                   hint: 'Search conversations',
                   onChanged: (v) => setState(() => _query = v),
                 ),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    _tab('Messages', false),
+                    _tab('Archived (${archived.length})', true),
+                  ],
+                ),
                 const SizedBox(height: 16),
                 if (list.isEmpty)
                   _Empty(
-                    title: all.isEmpty ? 'No chats yet' : 'No matches',
-                    text: all.isEmpty
-                        ? 'When you request or accept a commission, its chat '
-                            'shows up here.'
-                        : 'Try a different name or keyword.',
+                    title: _showArchived
+                        ? 'No archived chats'
+                        : (all.isEmpty ? 'No chats yet' : 'No matches'),
+                    text: _showArchived
+                        ? 'Chats you archive show up here.'
+                        : (all.isEmpty
+                        ? 'When you request or accept a commission, its '
+                        'chat shows up here.'
+                        : 'Try a different name or keyword.'),
                   )
                 else
                   Container(
@@ -167,7 +274,15 @@ class _MessagesScreenState extends State<MessagesScreen> {
                           _ConversationRow(
                             conversation: list[i],
                             myId: me,
-                            onTap: () => _openChat(list[i].orderId),
+                            selecting: _selecting,
+                            selected: _selected.contains(list[i].orderId),
+                            onTap: () => _selecting
+                                ? _toggle(list[i].orderId)
+                                : _openChat(list[i].orderId),
+                            onLongPress: () {
+                              setState(() => _selecting = true);
+                              _toggle(list[i].orderId);
+                            },
                           ),
                         ],
                       ],
@@ -186,12 +301,18 @@ class _ConversationRow extends StatelessWidget {
   const _ConversationRow({
     required this.conversation,
     required this.myId,
+    required this.selecting,
+    required this.selected,
     required this.onTap,
+    required this.onLongPress,
   });
 
   final Conversation conversation;
   final String? myId;
+  final bool selecting;
+  final bool selected;
   final VoidCallback onTap;
+  final VoidCallback onLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -201,11 +322,25 @@ class _ConversationRow extends StatelessWidget {
 
     return InkWell(
       onTap: onTap,
+      onLongPress: onLongPress,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 16),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (selecting) ...[
+              Padding(
+                padding: const EdgeInsets.only(top: 14, right: 10),
+                child: Icon(
+                  selected
+                      ? Icons.check_circle_rounded
+                      : Icons.radio_button_unchecked_rounded,
+                  size: 22,
+                  color:
+                  selected ? AppColors.wine700 : AppColors.textTertiary,
+                ),
+              ),
+            ],
             InitialsAvatar(name: name, size: 50),
             const SizedBox(width: 14),
             Expanded(
@@ -225,9 +360,9 @@ class _ConversationRow extends StatelessWidget {
                         friendlyTime(c.lastAt),
                         style: unread
                             ? AppText.caption11.copyWith(
-                                color: AppColors.wine700,
-                                fontWeight: FontWeight.w600,
-                              )
+                          color: AppColors.wine700,
+                          fontWeight: FontWeight.w600,
+                        )
                             : AppText.caption11,
                       ),
                     ],
@@ -319,7 +454,7 @@ class _SearchField extends StatelessWidget {
               decoration: InputDecoration(
                 hintText: hint,
                 hintStyle:
-                    AppText.body14.copyWith(color: AppColors.textTertiary),
+                AppText.body14.copyWith(color: AppColors.textTertiary),
                 border: InputBorder.none,
                 isDense: true,
               ),

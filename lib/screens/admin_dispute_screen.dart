@@ -154,17 +154,17 @@ class _AdminDisputeScreenState extends State<AdminDisputeScreen> {
                     decoration: const BoxDecoration(
                       color: AppColors.surface,
                       borderRadius:
-                          BorderRadius.vertical(top: Radius.circular(28)),
+                      BorderRadius.vertical(top: Radius.circular(28)),
                     ),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         CtaButton(
                           label:
-                              'Release ${formatPeso(order.amount)} to ${order.service.freelancerName.split(' ').first}',
+                          'Release ${formatPeso(order.amount)} to ${order.service.freelancerName.split(' ').first}',
                           icon: Icons.check_rounded,
                           onPressed:
-                              _busy ? null : () => _decide(order, refund: false),
+                          _busy ? null : () => _decide(order, refund: false),
                         ),
                         const SizedBox(height: 10),
                         SizedBox(
@@ -175,6 +175,7 @@ class _AdminDisputeScreenState extends State<AdminDisputeScreen> {
                                 ? null
                                 : () => _decide(order, refund: true),
                             style: OutlinedButton.styleFrom(
+                              backgroundColor: AppColors.surface,
                               side: const BorderSide(
                                   color: AppColors.wine700, width: 1.5),
                               shape: RoundedRectangleBorder(
@@ -200,13 +201,13 @@ class _AdminDisputeScreenState extends State<AdminDisputeScreen> {
   }
 
   Widget _card(Widget child) => Container(
-        padding: const EdgeInsets.all(18),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(24),
-        ),
-        child: child,
-      );
+    padding: const EdgeInsets.all(18),
+    decoration: BoxDecoration(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(24),
+    ),
+    child: child,
+  );
 
   Widget _amountCard(Order order, bool open) {
     return Container(
@@ -238,8 +239,8 @@ class _AdminDisputeScreenState extends State<AdminDisputeScreen> {
                   open
                       ? 'Amount on hold'
                       : (order.resolution == 'refunded'
-                          ? 'Refunded to client'
-                          : 'Released to freelancer'),
+                      ? 'Refunded to client'
+                      : 'Released to freelancer'),
                   style: AppText.small12.copyWith(color: AppColors.peach400),
                 ),
                 const SizedBox(height: 6),
@@ -251,7 +252,7 @@ class _AdminDisputeScreenState extends State<AdminDisputeScreen> {
                 Text(
                   order.service.title,
                   style:
-                      AppText.small12.copyWith(color: const Color(0xCCFFFFFF)),
+                  AppText.small12.copyWith(color: const Color(0xCCFFFFFF)),
                 ),
               ],
             ),
@@ -266,25 +267,25 @@ class _AdminDisputeScreenState extends State<AdminDisputeScreen> {
     final replied = order.disputeResponse != null;
 
     Widget row(String name, String title, String sub) => Padding(
-          padding: const EdgeInsets.symmetric(vertical: 6),
-          child: Row(
-            children: [
-              InitialsAvatar(name: name, size: 40),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(title,
-                        style: AppText.small12Medium
-                            .copyWith(color: AppColors.textPrimary)),
-                    Text(sub, style: AppText.caption11),
-                  ],
-                ),
-              ),
-            ],
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        children: [
+          InitialsAvatar(name: name, size: 40),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title,
+                    style: AppText.small12Medium
+                        .copyWith(color: AppColors.textPrimary)),
+                Text(sub, style: AppText.caption11),
+              ],
+            ),
           ),
-        );
+        ],
+      ),
+    );
 
     return _card(Column(
       children: [
@@ -304,7 +305,7 @@ class _AdminDisputeScreenState extends State<AdminDisputeScreen> {
 
   Widget _statementsCard(Order order) {
     final evidence =
-        _files.where((f) => f.kind == 'delivery' || f.kind == 'dispute').toList();
+    _files.where((f) => f.kind == 'delivery' || f.kind == 'dispute').toList();
 
     return _card(Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -324,11 +325,6 @@ class _AdminDisputeScreenState extends State<AdminDisputeScreen> {
           order.disputeResponse ?? 'The freelancer has not replied yet.',
           style: AppText.small12.copyWith(color: AppColors.textSecondary),
         ),
-        if (order.deliveryNote != null) ...[
-          const SizedBox(height: 10),
-          Text('Delivery note: ${order.deliveryNote}',
-              style: AppText.caption11),
-        ],
         if (evidence.isNotEmpty) ...[
           const SizedBox(height: 12),
           Wrap(
@@ -339,7 +335,7 @@ class _AdminDisputeScreenState extends State<AdminDisputeScreen> {
                 ActionChip(
                   avatar: Icon(
                     f.name.toLowerCase().endsWith('.png') ||
-                            f.name.toLowerCase().endsWith('.jpg')
+                        f.name.toLowerCase().endsWith('.jpg')
                         ? Icons.image_outlined
                         : Icons.attach_file_rounded,
                     size: 16,

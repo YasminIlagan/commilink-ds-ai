@@ -44,7 +44,7 @@ class _SignInScreenState extends State<SignInScreen> {
       if (!mounted) return;
       Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute(builder: (_) => const MainShell()),
-        (route) => false,
+            (route) => false,
       );
     } on AppException catch (e) {
       _comingSoon(e.message);
@@ -78,17 +78,30 @@ class _SignInScreenState extends State<SignInScreen> {
     return Scaffold(
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
+          padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
           child: Form(
             key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Padding(
-                  padding: EdgeInsets.all(16),
-                  child: LogoLockup(),
-                ),
-                const SizedBox(height: 40),
+                // Back to the welcome page (only shows if there is a page to go back to).
+                if (Navigator.of(context).canPop())
+                  IconButton(
+                    onPressed: () => Navigator.of(context).maybePop(),
+                    icon: const Icon(
+                      Icons.arrow_back_rounded,
+                      color: AppColors.textPrimary,
+                    ),
+                    padding: EdgeInsets.zero,
+                    alignment: Alignment.centerLeft,
+                    constraints: const BoxConstraints(
+                      minWidth: 44,
+                      minHeight: 44,
+                    ),
+                  ),
+                const SizedBox(height: 8),
+                const LogoLockup(markSize: 52),
+                const SizedBox(height: 32),
                 Text('Welcome back', style: AppText.display32),
                 const SizedBox(height: 8),
                 Text(
@@ -180,4 +193,3 @@ class _SignInScreenState extends State<SignInScreen> {
     );
   }
 }
-
