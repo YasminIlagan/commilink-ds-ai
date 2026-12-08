@@ -1,7 +1,7 @@
 {
  "generated": "2026-12-08",
- "usd_to_php": 58.0,
- "usd_to_php_source": "PLACEHOLDER - set BSP reference rate and date",
+ "usd_to_php": 64.109,
+ "usd_to_php_source": "BSP, 2026-12-04: https://www.bsp.gov.ph/statistics/external/exchrates.aspx",
  "total_listings": 1325,
  "categories": {
   "Design": {
@@ -11,27 +11,27 @@
     "basic": {
      "n": 191,
      "price_php": {
-      "p25": 1160.0,
-      "median": 2030.0,
-      "p75": 6235.0
+      "p25": 1282.0,
+      "median": 2244.0,
+      "p75": 6892.0
      },
      "delivery_days_median": 2.0
     },
     "standard": {
      "n": 180,
      "price_php": {
-      "p25": 2900.0,
-      "median": 5510.0,
-      "p75": 16095.0
+      "p25": 3205.0,
+      "median": 6090.0,
+      "p75": 17790.0
      },
      "delivery_days_median": 3.0
     },
     "premium": {
      "n": 180,
      "price_php": {
-      "p25": 5728.0,
-      "median": 8845.0,
-      "p75": 22982.0
+      "p25": 6331.0,
+      "median": 9777.0,
+      "p75": 25403.0
      },
      "delivery_days_median": 5.0
     }
@@ -46,27 +46,27 @@
     "basic": {
      "n": 380,
      "price_php": {
-      "p25": 1160.0,
-      "median": 2320.0,
-      "p75": 5800.0
+      "p25": 1282.0,
+      "median": 2564.0,
+      "p75": 6411.0
      },
      "delivery_days_median": 2.0
     },
     "standard": {
      "n": 361,
      "price_php": {
-      "p25": 2900.0,
-      "median": 6960.0,
-      "p75": 14500.0
+      "p25": 3205.0,
+      "median": 7693.0,
+      "p75": 16027.0
      },
      "delivery_days_median": 4.0
     },
     "premium": {
      "n": 361,
      "price_php": {
-      "p25": 5800.0,
-      "median": 12760.0,
-      "p75": 27260.0
+      "p25": 6411.0,
+      "median": 14104.0,
+      "p75": 30131.0
      },
      "delivery_days_median": 7.0
     }
@@ -81,27 +81,27 @@
     "basic": {
      "n": 452,
      "price_php": {
-      "p25": 4640.0,
-      "median": 5800.0,
-      "p75": 14500.0
+      "p25": 5129.0,
+      "median": 6411.0,
+      "p75": 16027.0
      },
      "delivery_days_median": 3.0
     },
     "standard": {
      "n": 425,
      "price_php": {
-      "p25": 13050.0,
-      "median": 26100.0,
-      "p75": 57420.0
+      "p25": 14425.0,
+      "median": 28849.0,
+      "p75": 63468.0
      },
      "delivery_days_median": 7.0
     },
     "premium": {
      "n": 425,
      "price_php": {
-      "p25": 28710.0,
-      "median": 57710.0,
-      "p75": 145000.0
+      "p25": 31734.0,
+      "median": 63788.0,
+      "p75": 160272.0
      },
      "delivery_days_median": 14.0
     }
@@ -116,27 +116,27 @@
     "basic": {
      "n": 144,
      "price_php": {
-      "p25": 1450.0,
-      "median": 3045.0,
-      "p75": 10440.0
+      "p25": 1603.0,
+      "median": 3366.0,
+      "p75": 11540.0
      },
      "delivery_days_median": 3.0
     },
     "standard": {
      "n": 144,
      "price_php": {
-      "p25": 4568.0,
-      "median": 11310.0,
-      "p75": 21098.0
+      "p25": 5049.0,
+      "median": 12501.0,
+      "p75": 23320.0
      },
      "delivery_days_median": 5.0
     },
     "premium": {
      "n": 144,
      "price_php": {
-      "p25": 8338.0,
-      "median": 17400.0,
-      "p75": 37482.0
+      "p25": 9216.0,
+      "median": 19233.0,
+      "p75": 41430.0
      },
      "delivery_days_median": 7.0
     }
@@ -151,27 +151,27 @@
     "basic": {
      "n": 158,
      "price_php": {
-      "p25": 1160.0,
-      "median": 4060.0,
-      "p75": 7250.0
+      "p25": 1282.0,
+      "median": 4488.0,
+      "p75": 8014.0
      },
      "delivery_days_median": 2.0
     },
     "standard": {
      "n": 155,
      "price_php": {
-      "p25": 2610.0,
-      "median": 6960.0,
-      "p75": 12615.0
+      "p25": 2885.0,
+      "median": 7693.0,
+      "p75": 13944.0
      },
      "delivery_days_median": 3.0
     },
     "premium": {
      "n": 155,
      "price_php": {
-      "p25": 4640.0,
-      "median": 9860.0,
-      "p75": 20300.0
+      "p25": 5129.0,
+      "median": 10899.0,
+      "p75": 22438.0
      },
      "delivery_days_median": 4.0
     }

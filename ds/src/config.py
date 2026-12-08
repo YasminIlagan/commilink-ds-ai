@@ -8,10 +8,9 @@ RAW_UPWORK = DS_ROOT / "data" / "raw" / "upwork"          # optional dataset
 PROCESSED = DS_ROOT / "data" / "processed"                # catalog.json, insights.json, cleaned tables
 FIGURES = DS_ROOT / "reports" / "figures"
 
-# USD -> PHP. PLACEHOLDER: replace with the BSP reference rate on the date you
-# finalise the analysis, and write that date and source in the notebook and video.
-USD_TO_PHP = 58.0
-USD_TO_PHP_SOURCE = "PLACEHOLDER - set BSP reference rate and date"
+# BSP USD -> PHP reference rate, bulletin dated 2026-12-04.
+USD_TO_PHP = 64.1090
+USD_TO_PHP_SOURCE = "BSP, 2026-12-04: https://www.bsp.gov.ph/statistics/external/exchrates.aspx"
 
 # CommiLink's limits, from the 3rd years' supabase/schema_v2.sql
 PRICE_MIN_PHP = 50

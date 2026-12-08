@@ -43,7 +43,9 @@ uvicorn api.main:app --host 0.0.0.0 --port 8000 --reload
 The phone reaches the service at `http://<your-laptop-IP>:8000` on the same Wi-Fi.
 
 ## Before you edit
-- USD to PHP rate is a placeholder in `ds/src/config.py`; set the BSP rate and date.
+- USD to PHP uses the BSP reference rate of PHP 64.1090 per USD dated 2026-12-04
+  (`https://www.bsp.gov.ph/statistics/external/exchrates.aspx`). Rerun the EDA to refresh
+  PHP outputs whenever the configured rate changes.
 - `TRUST_PRIOR_WEIGHT` (C in the trust score) needs a value we can justify in the video.
 
 ## Git
