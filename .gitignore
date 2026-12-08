@@ -41,3 +41,14 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# --- ds-ai (4th-year DS + AI) ---
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.pytest_cache/
+.env
+ds/data/raw/
+ds/data/processed/*.csv
+ds/data/processed/*.parquet
