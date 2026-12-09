@@ -1,0 +1,5 @@
+# Python packages for ai/ and api/
+fastapi>=0.110
+uvicorn>=0.29
+pytest>=8.0
+matplotlib>=3.8   # only for ai/experiments/plot_results.py

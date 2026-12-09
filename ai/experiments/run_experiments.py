@@ -2,7 +2,7 @@
 
 Run from the repo root:   python ai/experiments/run_experiments.py
 
-1. Make 200 client requests from the real catalog (ds/data/processed/catalog.json)
+1. Make 200 client requests from the real catalog (ai/data/catalog.json)
    and freeze them in requests.json before any search runs. If requests.json
    already exists it is reused, so every rerun uses the same requests.
 2. Solve each request with A*, and with uniform-cost search (UCS) and greedy
@@ -23,7 +23,7 @@ from planner.search import load_catalog                             # noqa: E402
 
 SEED = 42
 N_REQUESTS = 200
-CATALOG = ROOT / "ds" / "data" / "processed" / "catalog.json"
+CATALOG = ROOT / "ai" / "data" / "catalog.json"
 REQUESTS = HERE / "requests.json"
 
 

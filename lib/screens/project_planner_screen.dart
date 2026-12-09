@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../services/ds_ai_api.dart';
+import '../services/planner_api.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 import '../utils/format.dart';
@@ -24,7 +24,7 @@ class ProjectPlannerScreen extends StatefulWidget {
 
 class _ProjectPlannerScreenState extends State<ProjectPlannerScreen> {
   static const int _maxSteps = 6;
-  static const _api = DsAiApi();
+  static const _api = PlannerApi();
 
   final _formKey = GlobalKey<FormState>();
   final _budget = TextEditingController(text: '20000');
@@ -55,7 +55,7 @@ class _ProjectPlannerScreenState extends State<ProjectPlannerScreen> {
     try {
       final options = await _api.steps();
       if (mounted) setState(() => _options = options);
-    } on DsAiException catch (e) {
+    } on PlannerException catch (e) {
       if (mounted) setState(() => _error = e.message);
     }
   }
@@ -78,7 +78,7 @@ class _ProjectPlannerScreenState extends State<ProjectPlannerScreen> {
         deadline: int.parse(_deadline.text.trim()),
       );
       if (mounted) setState(() => _result = result);
-    } on DsAiException catch (e) {
+    } on PlannerException catch (e) {
       if (mounted) setState(() => _error = e.message);
     } finally {
       if (mounted) setState(() => _busy = false);

@@ -1,10 +1,10 @@
-"""CommiLink Insights + Planner service.
+"""Planner service for the CommiLink app.
 
-Run from the repo root:   uvicorn api.main:app --host 0.0.0.0 --port 8000 --reload
-The Flutter app calls:    GET  http://<laptop-ip>:8000/insights
-                          POST http://<laptop-ip>:8000/plan
+Run from the repo root:   uvicorn api.main:app --host 0.0.0.0 --port 8000
+The Flutter app calls:    GET  http://<host>:8000/steps
+                          POST http://<host>:8000/plan
 """
-import json, sys
+import sys
 from pathlib import Path
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -15,8 +15,8 @@ sys.path.insert(0, str(ROOT / "ai"))
 from planner import Request, plan, ALGORITHMS
 from planner.search import load_catalog
 
-PROCESSED = ROOT / "ds" / "data" / "processed"
-app = FastAPI(title="CommiLink Insights + Planner")
+CATALOG = ROOT / "ai" / "data" / "catalog.json"
+app = FastAPI(title="CommiLink Project Planner")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 _catalog = None
 
@@ -24,10 +24,9 @@ _catalog = None
 def catalog():
     global _catalog
     if _catalog is None:
-        path = PROCESSED / "catalog.json"
-        if not path.exists():
-            raise HTTPException(503, "catalog.json not found; run the ds notebook export first")
-        _catalog = load_catalog(path)
+        if not CATALOG.exists():
+            raise HTTPException(503, "ai/data/catalog.json not found")
+        _catalog = load_catalog(CATALOG)
     return _catalog
 
 
@@ -46,17 +45,9 @@ def health():
     return {"ok": True}
 
 
-@app.get("/insights")
-def insights():
-    path = PROCESSED / "insights.json"
-    if not path.exists():
-        raise HTTPException(503, "insights.json not found; run the ds notebook export first")
-    return json.loads(path.read_text())
-
-
 @app.get("/steps")
 def steps():
-    """Subcategories the planner can use, for the app's dropdowns."""
+    """Kinds of work the planner can plan, for the app's dropdown."""
     return sorted({o.step for o in catalog()})
 
 

@@ -18,7 +18,7 @@ dependencies:
   file_picker: ^10.0.0       # attach files (chat, delivery, reference files)
   url_launcher: ^6.3.0       # open attached files
   flutter_svg: ^2.0.10+1     # for the logo
-  http: ^1.2.0               # calls our DS/AI service
+  http: ^1.2.0               # calls the planner service
 
 dev_dependencies:
   flutter_test:
@@ -30,4 +30,3 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/
-    - ds/data/processed/insights.json   # used when the service is offline
