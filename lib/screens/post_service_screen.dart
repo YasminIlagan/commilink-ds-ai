@@ -197,7 +197,7 @@ class _PostServiceScreenState extends State<PostServiceScreen> {
                       const SizedBox(height: 16),
                       _label('Category'),
                       DropdownButtonFormField<String>(
-                        value: _category,
+                        initialValue: _category,
                         isExpanded: true,
                         menuMaxHeight: 320,
                         style: AppText.body14
