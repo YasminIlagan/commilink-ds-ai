@@ -5,7 +5,7 @@ project fits the client's budget and deadline, using only trusted sellers
 Search formulation
   state      : (steps done i, days used, pesos spent)
   action     : choose an option (listing + tier) for step i
-  path cost g: sum of option costs so far (see `objective`)
+  path cost g: sum of costs so far (centavos internally for cheapest, pesos in the response)
   heuristic h: sum over the remaining steps of the cheapest eligible option cost.
                Each remaining step costs at least that much, so h never
                overestimates (admissible) and never drops by more than an
@@ -22,6 +22,7 @@ plans, so its cheapest plan can never cost more.
 from __future__ import annotations
 import heapq, itertools, time
 from dataclasses import dataclass, replace
+from decimal import Decimal
 
 
 @dataclass(frozen=True)
@@ -47,8 +48,18 @@ class Request:
     objective: str = "cheapest"
 
 
+def _centavos(price: float) -> int:
+    """Catalog prices have already been rounded to two decimal places."""
+    return round(price * 100)
+
+
+def _budget_centavos(budget: float) -> int:
+    """Never round a positive input budget up beyond what the client entered."""
+    return int(Decimal(str(budget)) * 100)
+
+
 def _cost(o: Option, objective: str) -> float:
-    return o.price if objective == "cheapest" else (5.0 - o.trust) + o.price * 1e-9  # tiny price term breaks ties
+    return _centavos(o.price) if objective == "cheapest" else (5.0 - o.trust) + o.price * 1e-9  # tiny price term breaks ties
 
 
 def _candidates(req: Request, catalog: list[Option]) -> list[list[Option]] | None:
@@ -74,15 +85,16 @@ def _candidates(req: Request, catalog: list[Option]) -> list[list[Option]] | Non
 def _search(req: Request, cands: list[list[Option]], use_g: bool, use_h: bool):
     k = len(cands)
     min_cost = [min(_cost(o, req.objective) for o in c) for c in cands]
-    min_price = [min(o.price for o in c) for c in cands]
+    budget = _budget_centavos(req.budget)
+    min_price = [min(_centavos(o.price) for o in c) for c in cands]
     min_days = [min(o.days for o in c) for c in cands]
     rest_cost = [sum(min_cost[i:]) for i in range(k + 1)]
     rest_price = [sum(min_price[i:]) for i in range(k + 1)]
     rest_days = [sum(min_days[i:]) for i in range(k + 1)]
 
     counter = itertools.count()                     # tie-breaker so heapq never compares plans
-    start = (0, 0, 0.0)
-    frontier = [(rest_cost[0] if use_h else 0.0, next(counter), 0.0, start, ())]
+    start = (0, 0, 0)  # step, days, centavos
+    frontier = [(rest_cost[0] if use_h else 0.0, next(counter), 0, start, ())]
     labels = {i: [] for i in range(k + 1)}          # non-dominated (days, spent, g) per depth
     expanded = 0
     while frontier:
@@ -95,8 +107,8 @@ def _search(req: Request, cands: list[list[Option]], use_g: bool, use_h: bool):
         labels[i].append((days, spent, g))
         expanded += 1
         for o in cands[i]:
-            nd, ns, ng = days + o.days, spent + o.price, g + _cost(o, req.objective)
-            if nd + rest_days[i + 1] > req.deadline or ns + rest_price[i + 1] > req.budget:
+            nd, ns, ng = days + o.days, spent + _centavos(o.price), g + _cost(o, req.objective)
+            if nd + rest_days[i + 1] > req.deadline or ns + rest_price[i + 1] > budget:
                 continue                            # cannot finish on time or within budget
             h = rest_cost[i + 1]
             pr = (ng if use_g else 0.0) + (h if use_h else 0.0)
@@ -116,9 +128,10 @@ def brute_force(req, cands, limit=2_000_000):
         total *= len(c)
     if total > limit:
         return None, None, total
+    budget = _budget_centavos(req.budget)
     best, best_g = None, None
     for combo in itertools.product(*cands):
-        if sum(o.days for o in combo) <= req.deadline and sum(o.price for o in combo) <= req.budget:
+        if sum(o.days for o in combo) <= req.deadline and sum(_centavos(o.price) for o in combo) <= budget:
             g = sum(_cost(o, req.objective) for o in combo)
             if best_g is None or g < best_g:
                 best, best_g = combo, g
@@ -138,12 +151,14 @@ def plan(req: Request, catalog: list[Option], algorithm: str = "astar") -> dict:
     if path is None:
         return {"found": False, "reason": "no combination fits the budget and deadline",
                 "expanded": expanded, "ms": round(ms, 2)}
+    total_price = sum(_centavos(o.price) for o in path) / 100
+    cost = total_price if req.objective == "cheapest" else round(g, 6)
     return {"found": True, "algorithm": algorithm, "objective": req.objective,
             "steps": [o.__dict__ for o in path],
-            "total_price": round(sum(o.price for o in path), 2),
+            "total_price": total_price,
             "total_days": sum(o.days for o in path),
             "avg_trust": round(sum(o.trust for o in path) / len(path), 3),
-            "cost": round(g, 6), "expanded": expanded, "ms": round(ms, 2)}
+            "cost": cost, "expanded": expanded, "ms": round(ms, 2)}
 
 
 def deadline_saver(req: Request, catalog: list[Option], algorithm: str = "astar",

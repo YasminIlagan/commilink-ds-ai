@@ -203,7 +203,6 @@ class DsAiApi {
         'steps': steps,
         'budget': budget,
         'deadline': deadline,
-        'deadline_saver': false,
       }),
     ));
     return PlanResult.fromMap(body as Map<String, dynamic>);

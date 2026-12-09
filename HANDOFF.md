@@ -1,5 +1,10 @@
 # Handoff: CommiLink DS + AI final project (updated Wed Dec 9, 2026, 12:30 PM PH time)
 
+> **Current scope and status**
+> Use [Tab 8 of the implementation plan](https://docs.google.com/document/d/1Vv62cerOCJX86Qgg7pmEnsPl7Qw66f6jgoK8Jy4CMXs/edit?tab=t.a4o3oesr2hmx) and the [current setup guide](README.md). The instructions below record the earlier plan.
+> The submission benchmark uses the [200 frozen requests](ai/experiments/results.md) from Yasmin’s commit. The two demo screens are Market Insights and Project Planner.
+> The planner now handles exact budgets in centavos. Deadline Saver is retained as a Python experiment helper.
+
 You are continuing work for Marc (4th-year BS CS). Read this whole file first.
 
 ## Project

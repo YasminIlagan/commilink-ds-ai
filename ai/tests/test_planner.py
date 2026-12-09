@@ -62,3 +62,19 @@ def test_deadline_saver_never_costs_more():
         assert prices == sorted(prices, reverse=True), (seed, prices)   # never more expensive
         found = [r["found"] for r in rows]
         assert found == sorted(found), (seed, found)                     # once feasible, stays feasible
+
+
+def test_exact_budget_in_centavos():
+    prices = [320.54, 2564.36, 3846.54]
+    steps = ["Logo Design", "Website Development", "Animated Explainers"]
+    cat = [Option(i, s, s, "basic", prices[i], 1, 4.9, review_count=10)
+           for i, s in enumerate(steps)]
+    req = Request(steps, budget=6731.44, deadline=3)
+    for algorithm in ("astar", "ucs", "greedy", "brute_force"):
+        result = plan(req, cat, algorithm)
+        assert result["found"] and result["total_price"] == result["cost"] == 6731.44
+        assert not plan(replace(req, budget=6731.43), cat, algorithm)["found"]
+        assert not plan(replace(req, budget=6731.439), cat, algorithm)["found"]
+        assert not plan(replace(req, deadline=2), cat, algorithm)["found"]
+        trusted = plan(replace(req, objective="most_trusted"), cat, algorithm)
+        assert trusted["found"] and trusted["total_price"] == 6731.44

@@ -108,7 +108,7 @@ class _MarketInsightsScreenState extends State<MarketInsightsScreen> {
         const SizedBox(height: 16),
         Text(
           'Source: Fiverr Gigs dataset (Ahad690, CC BY 4.0), '
-          '${data.totalListings} deduplicated listings. USD 1 = PHP '
+          '${data.totalListings} deduplicated records. USD 1 = PHP '
           '${data.usdToPhp} (BSP). Updated ${data.generated}. '
           'Advertised prices, not Philippine market rates.',
           style: AppText.caption11,
@@ -125,7 +125,7 @@ class _MarketInsightsScreenState extends State<MarketInsightsScreen> {
 
     return [
       Text(
-        '${category.listings} listings · price is the middle half (25th to 75th percentile)',
+        '${category.listings} records · price is the middle half (25th to 75th percentile)',
         style: AppText.small12,
       ),
       const SizedBox(height: 10),
@@ -148,7 +148,7 @@ class _MarketInsightsScreenState extends State<MarketInsightsScreen> {
             style: AppText.heading20.copyWith(color: AppColors.wine700),
           ),
           Text(
-            'median ${formatPeso(entry.value.median)}',
+            'median ${formatPeso(entry.value.median)} · n = ${entry.value.count}',
             style: AppText.small12,
           ),
           const SizedBox(height: 8),
@@ -177,7 +177,7 @@ class _MarketInsightsScreenState extends State<MarketInsightsScreen> {
                 child: Container(color: AppColors.wine500),
               ),
               Positioned(
-                left: (width * (t.median / top) - 1).clamp(0, width - 2),
+                left: (width * (t.median / top) - 1).clamp(0.0, width - 2).toDouble(),
                 width: 2,
                 top: 0,
                 bottom: 0,

@@ -12,7 +12,7 @@ from pydantic import BaseModel, Field
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "ai"))
-from planner import Request, plan, deadline_saver, ALGORITHMS
+from planner import Request, plan, ALGORITHMS
 from planner.search import load_catalog
 
 PROCESSED = ROOT / "ds" / "data" / "processed"
@@ -33,13 +33,12 @@ def catalog():
 
 class PlanRequest(BaseModel):
     steps: list[str] = Field(..., min_length=1, max_length=6)
-    budget: float = Field(..., gt=0)
+    budget: float = Field(..., gt=0, allow_inf_nan=False)
     deadline: int = Field(..., ge=1, le=60)
     min_trust: float = Field(4.5, ge=0, le=5)
     min_reviews: int = Field(5, ge=0)
     objective: str = Field("cheapest", pattern="^(most_trusted|cheapest)$")
     algorithm: str = "astar"
-    deadline_saver: bool = True     # also plan at deadline +3 and +7 days
 
 
 @app.get("/health")
@@ -67,7 +66,4 @@ def make_plan(body: PlanRequest):
         raise HTTPException(400, "algorithm must be astar, ucs or greedy")
     req = Request(body.steps, body.budget, body.deadline, min_trust=body.min_trust,
                   min_reviews=body.min_reviews, objective=body.objective)
-    result = plan(req, catalog(), body.algorithm)
-    if body.deadline_saver:
-        result["deadline_saver"] = deadline_saver(req, catalog(), body.algorithm, base=result)
-    return result
+    return plan(req, catalog(), body.algorithm)

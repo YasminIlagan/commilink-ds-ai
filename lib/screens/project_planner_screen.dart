@@ -7,6 +7,13 @@ import '../utils/format.dart';
 import '../widgets/app_top_bar.dart';
 import '../widgets/cta_button.dart';
 
+// Only the planner needs exact package totals. Leave the host app unchanged.
+String _planPrice(double amount) {
+  final cents = (amount * 100).round();
+  final fraction = (cents % 100).toString().padLeft(2, '0');
+  return '${formatPeso(cents ~/ 100)}.$fraction';
+}
+
 /// Project Planner: the service runs A* and returns the cheapest trusted plan.
 class ProjectPlannerScreen extends StatefulWidget {
   const ProjectPlannerScreen({super.key});
@@ -95,7 +102,8 @@ class _ProjectPlannerScreenState extends State<ProjectPlannerScreen> {
                     children: [
                       Text(
                         'List the work in order. We look for the cheapest plan '
-                        'from trusted sellers that fits your budget and deadline.',
+                        'that fits your budget and deadline. Sample Fiverr packages '
+                        'need at least 5 reviews and a weighted rating of 4.5 or higher.',
                         style: AppText.small12,
                       ),
                       const SizedBox(height: 12),
@@ -108,9 +116,12 @@ class _ProjectPlannerScreenState extends State<ProjectPlannerScreen> {
                             child: _numberField(
                               'Budget (PHP)',
                               _budget,
-                              (v) => (num.tryParse(v) ?? 0) > 0
-                                  ? null
-                                  : 'Enter an amount',
+                              (v) {
+                                final n = num.tryParse(v);
+                                return n != null && n.isFinite && n > 0
+                                    ? null
+                                    : 'Enter an amount';
+                              },
                             ),
                           ),
                           const SizedBox(width: 12),
@@ -172,15 +183,18 @@ class _ProjectPlannerScreenState extends State<ProjectPlannerScreen> {
           trailing: IconButton(
             icon: const Icon(Icons.close_rounded, size: 18),
             tooltip: 'Remove step',
-            onPressed: () => setState(() {
-              _steps.removeAt(i);
-              _result = null;
-            }),
+            onPressed: _busy
+                ? null
+                : () => setState(() {
+                      _steps.removeAt(i);
+                      _result = null;
+                      _error = null;
+                    }),
           ),
         ),
       if (_steps.length < _maxSteps)
         PopupMenuButton<String>(
-          enabled: _options.isNotEmpty,
+          enabled: !_busy && _options.isNotEmpty,
           onSelected: (v) => setState(() {
             _steps.add(v);
             _result = null;
@@ -217,7 +231,16 @@ class _ProjectPlannerScreenState extends State<ProjectPlannerScreen> {
   ) {
     return TextFormField(
       controller: controller,
-      keyboardType: TextInputType.number,
+      enabled: !_busy,
+      keyboardType: TextInputType.numberWithOptions(decimal: controller == _budget),
+      onChanged: (_) {
+        if (_result != null || (_error != null && _options.isNotEmpty)) {
+          setState(() {
+            _result = null;
+            _error = null;
+          });
+        }
+      },
       style: AppText.body14,
       validator: (v) => check((v ?? '').trim()),
       decoration: InputDecoration(
@@ -243,7 +266,7 @@ class _ProjectPlannerScreenState extends State<ProjectPlannerScreen> {
         ])
       else ...[
         Text(
-          '${formatPeso(r.totalPrice)} · ${r.totalDays} days in total',
+          '${_planPrice(r.totalPrice)} · ${r.totalDays} days in total',
           style: AppText.heading20.copyWith(color: AppColors.wine700),
         ),
         const SizedBox(height: 10),
@@ -253,8 +276,8 @@ class _ProjectPlannerScreenState extends State<ProjectPlannerScreen> {
             Text(s.title, style: AppText.small12),
             const SizedBox(height: 6),
             Text(
-              '${s.tier} · ${formatPeso(s.price)} · ${s.days} days · '
-              'trust ${s.trust.toStringAsFixed(2)} (${s.reviewCount} reviews)',
+              '${s.tier} · ${_planPrice(s.price)} · ${s.days} days · '
+              'weighted rating ${s.trust.toStringAsFixed(2)} (${s.reviewCount} reviews)',
               style: AppText.small12Medium,
             ),
           ]),

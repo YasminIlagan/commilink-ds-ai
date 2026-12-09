@@ -11,12 +11,10 @@ compare listings one by one for each step and add up prices and delivery days th
 
 The **Project Planner** does this for them. The client lists the steps, a budget and a
 deadline. The planner returns the **cheapest set of listings and package tiers** that
-finishes before the deadline and stays within the budget, using only **trusted sellers**
-(trust score of at least 4.5 and at least 5 reviews). Each step can then become its own
-CommiLink order, with payment held in escrow as the app already does.
+fits the deadline and budget, using packages from listings with a weighted rating of at
+least 4.5 and at least 5 reviews.
 
-We use one algorithm, **A\* search** (Hart, Nilsson and Raphael, 1968), as the instructors
-asked: an existing search algorithm from class, not machine learning and not a new method.
+We use **A\* search** (Hart, Nilsson and Raphael, 1968), a classical search algorithm.
 
 ## 2. Why A\*
 
@@ -25,21 +23,16 @@ Choosing one listing per step, with a total time limit and a total budget, is a
 cheapest route that arrives before a set time. Each partial plan is a node, each choice of
 listing is an edge whose cost is its price, and the goal is a full plan.
 
-* A\* returns the cheapest plan when its heuristic never overestimates (it is *admissible*),
-  so the client is never shown a more expensive plan than necessary.
-* Its heuristic lets it skip partial plans that cannot beat the best one found, so it does
-  less work than uniform-cost search on the same problem.
-* It is well understood and widely used for routing and planning (maps, games, robotics),
-  which matches the instructors' focus on applying an existing algorithm to a real task.
-
-Other options we considered: backtracking stops at the first valid plan rather than the
-cheapest; local search (hill climbing, genetic algorithms) gives no guarantee of the
-cheapest plan; greedy best-first search is fast but can miss the cheapest plan (our
-results below show it does).
+A\* prioritizes partial plans using their current cost plus a lower bound on the remaining
+cost. In this planner, that lower bound helps A\* reach an optimal goal while expanding fewer
+partial plans than uniform-cost search on average. Greedy best-first search uses only the
+lower bound and can return a more expensive valid plan.
 
 ## 3. Formulation
 
 The steps are done one after another, so a plan's total time is the sum of its delivery days.
+The planner adds prices and checks budgets in whole centavos, so an exact-budget plan is
+eligible. Requests and responses express money in pesos.
 
 | Search element | In the planner |
 |---|---|
@@ -59,11 +52,11 @@ cheapest valid plan (Russell and Norvig, 2020, ch. 3).
 
 | File | What it does |
 |---|---|
-| `ai/planner/search.py` | A\*, plus uniform-cost search, greedy best-first search and brute force, used only as comparisons in the evaluation |
-| `ai/tests/test_planner.py` | Checks that A\* matches brute force on 40 random catalogs and respects the trust filters |
-| `ai/experiments/run_experiments.py` | The experiments below; writes `results.json` and `results.md` |
+| `ai/planner/search.py` | A\* for the app, plus uniform-cost search, greedy best-first search and brute force for comparison |
+| `ai/tests/test_planner.py` | Checks results on 40 generated catalogs, rating and review filters, and exact-budget boundaries |
+| `ai/experiments/run_experiments.py` | Runs the frozen benchmark and writes `results.json` and `results.md` |
 | `ai/experiments/requests.json` | The 200 client requests, frozen before any search ran |
-| `api/main.py` | FastAPI service the app calls: `GET /steps`, `POST /plan` |
+| `api/main.py` | Exposes `GET /steps` and `POST /plan` to Flutter |
 | `lib/screens/project_planner_screen.dart` | The Project Planner screen in the CommiLink app |
 
 How the search works (`_search` in `search.py`):
@@ -77,7 +70,7 @@ How the search works (`_search` in `search.py`):
 3. **Skip repeats.** At each depth, skip a partial plan if another one already used no more
    days, no more pesos and had no higher cost.
 
-Uniform-cost search is the same loop with h(n) = 0; greedy uses only h(n).
+Uniform-cost search uses the same loop with h(n) = 0. Greedy uses only h(n) for its queue priority.
 
 ## 5. Integration with the app
 
@@ -96,33 +89,37 @@ CommiLink app (Flutter) ── POST /plan ──► api/main.py ──► A* (ai
 * The Project Planner screen (side menu → **Project planner**) sends the steps, budget and
   deadline, then shows the plan.
 
-Planner results are sample Fiverr listings, not CommiLink freelancers. Turning a plan into
-real orders needs the same catalog loaded into the app's services table.
+The demo displays sample Fiverr packages. The user reviews the result in the planner screen.
+Booking a CommiLink freelancer would require a separate integration with the live catalog and order flow.
 
 ## 6. How to run
 
 ```bash
-pip install fastapi uvicorn pytest
-pytest ai/tests -q                                      # 5 tests
-python ai/experiments/run_experiments.py                # writes ai/experiments/results.*
-uvicorn api.main:app --host 0.0.0.0 --port 8000         # then run the app
-flutter run -d chrome --dart-define=DS_AI_URL=http://localhost:8000
+python -m pip install fastapi uvicorn pytest
+python -m pytest -q ai/tests
+python ai/experiments/run_experiments.py
+python -m uvicorn api.main:app --host 127.0.0.1 --port 8000
 ```
 
-Example request:
+Use Android for the checked-in Flutter project. See the [app and API setup](../README.md)
+for the emulator and physical-device commands. With the API running, try this request
+from a second terminal.
 
 ```bash
 curl -X POST http://localhost:8000/plan -H "Content-Type: application/json" \
   -d '{"steps":["Logo Design","Website Development","Animated Explainers"],"budget":30000,"deadline":3}'
 ```
 
-The saved response is in `api/samples/plan_demo.json`: PHP 6,731.44 in 3 days.
+The [saved response](../api/samples/plan_demo.json) shows PHP 6,731.44 in 3 days. To
+reproduce the boundary check, use `6731.44` for the budget, then try `6731.43`.
 
 ## 7. Results
 
 200 client requests generated from the real catalog (2 to 5 steps each; half with a tight
-3 to 8 day deadline), frozen before any run. 183 have a valid plan. Brute force (trying every
-combination) gives the true cheapest plan for comparison.
+3 to 8 day deadline), frozen before any run. Of these, 183 have a valid plan. The exhaustive
+comparison tries every combination of eligible options remaining after the shared dominance
+filter. Removing dominated options preserves the minimum achievable cost because each removed
+option can be replaced by one for the same step with equal or better cost and delivery time.
 
 | Algorithm | Same answer on whether a plan exists | Cheapest plan found | Mean partial plans expanded |
 |---|---|---|---|
@@ -130,12 +127,12 @@ combination) gives the true cheapest plan for comparison.
 | Uniform-cost search | 200/200 | 183/183 | 4.1 |
 | Greedy best-first | 200/200 | 179/183 | 3.2 |
 
-* **A\* always found the cheapest plan**, as admissibility guarantees.
+* **A\* and uniform-cost search both found the minimum cost for all 183 feasible requests.**
 * **Greedy missed it in 4 requests** (in one of them by only PHP 0.01). In one 5-step request with a 6-day deadline, greedy
   chose a PHP 7,372.52 plan when PHP 4,808.15 was possible (53% more). When greedy was
   wrong, the median overpayment was 24.3%.
-* A\* expanded about 20% fewer partial plans than uniform-cost search, and each search
-  takes about 0.3 ms.
+* A\* expanded about 20% fewer partial plans than uniform-cost search on average.
+  The measured runtimes were similar and depend on the machine.
 
 **Why the difference from uniform-cost search is small.** Before the search, the filter keeps
 only trusted sellers and drops options that are no better on price and days than another
