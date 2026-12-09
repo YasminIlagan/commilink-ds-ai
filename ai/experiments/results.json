@@ -1,0 +1,43 @@
+{
+ "catalog": {
+  "options": 2222,
+  "listings": 762,
+  "steps": 13
+ },
+ "filters": {
+  "min_trust": 4.5,
+  "min_reviews": 5,
+  "objective": "cheapest"
+ },
+ "comparison": {
+  "requests": 200,
+  "solvable": 183,
+  "tight_deadline_requests": 100,
+  "by_algorithm": {
+   "astar": {
+    "same_feasibility_as_brute_force": "200/200",
+    "optimal_plans": "183/183",
+    "non_optimal_plans": 0,
+    "median_cost_gap_pct_when_not_optimal": 0.0,
+    "mean_nodes_expanded": 3.3,
+    "mean_ms": 0.296
+   },
+   "ucs": {
+    "same_feasibility_as_brute_force": "200/200",
+    "optimal_plans": "183/183",
+    "non_optimal_plans": 0,
+    "median_cost_gap_pct_when_not_optimal": 0.0,
+    "mean_nodes_expanded": 4.1,
+    "mean_ms": 0.292
+   },
+   "greedy": {
+    "same_feasibility_as_brute_force": "200/200",
+    "optimal_plans": "179/183",
+    "non_optimal_plans": 4,
+    "median_cost_gap_pct_when_not_optimal": 24.3,
+    "mean_nodes_expanded": 3.2,
+    "mean_ms": 0.294
+   }
+  }
+ }
+}
