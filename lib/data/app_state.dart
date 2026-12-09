@@ -222,6 +222,8 @@ class AppState {
 
   RealtimeChannel? _channel;
   Timer? _refreshDebounce;
+  XFile? _pendingAvatar; // picked at sign-up, uploaded after the first sign-in
+  DateTime? _lastAutoRelease;
 
   String? get _uid => _db.auth.currentUser?.id;
 
@@ -319,6 +321,15 @@ class AppState {
       email: email.trim(),
       password: password,
     );
+    final pending = _pendingAvatar;
+    if (pending != null) {
+      _pendingAvatar = null;
+      try {
+        await _uploadAvatar(pending);
+      } catch (e) {
+        debugPrint('Avatar upload failed: $e');
+      }
+    }
     await refresh();
     _listenForChanges();
     _startSocial();
@@ -344,7 +355,12 @@ class AppState {
           },
         );
 
-        if (res.session == null) return false; // email confirmation is on
+        if (res.session == null) {
+          // Email confirmation is on. Keep the photo (it is required) and
+          // upload it right after the first sign-in.
+          _pendingAvatar = photo;
+          return false;
+        }
 
         if (photo != null) {
           try {
@@ -465,6 +481,8 @@ class AppState {
     final uid = _uid;
     if (uid == null) return;
 
+    await _autoReleaseOverdue();
+
     final results = await Future.wait<dynamic>([
       _db.from('profiles').select().eq('id', uid).single(),
       _db.from('wallets').select('balance').eq('user_id', uid).maybeSingle(),
@@ -519,6 +537,26 @@ class AppState {
 
   /// MockPay demo top-up (no real money).
   Future<void> topUp(int amount) => _rpc('mock_top_up', {'p_amount': amount});
+
+  /// Drawer switch: 'client' (Hire talent) or 'freelancer' (Offer services).
+  Future<void> switchRole(String role) => _rpc('switch_role', {'p_role': role});
+
+  /// Pays freelancers whose delivered work was not confirmed or reported
+  /// within 3 days (see schema_v3.sql). pg_cron also does this on the
+  /// server; this call covers projects without pg_cron. At most every 5 min.
+  Future<void> _autoReleaseOverdue() async {
+    final now = DateTime.now();
+    final last = _lastAutoRelease;
+    if (last != null && now.difference(last) < const Duration(minutes: 5)) {
+      return;
+    }
+    _lastAutoRelease = now;
+    try {
+      await _db.rpc('auto_release_overdue');
+    } catch (e) {
+      debugPrint('Auto-release skipped: $e');
+    }
+  }
 
   /// Takes the payment out of the wallet and creates the order.
   /// Returns the new order id.

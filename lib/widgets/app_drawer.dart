@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../data/app_state.dart';
 import '../screens/my_profile_screen.dart';
@@ -30,17 +29,20 @@ class AppDrawer extends StatelessWidget {
     final messenger = ScaffoldMessenger.of(context);
 
     try {
-      await Supabase.instance.client.rpc(
-        'switch_role',
-        params: {'p_role': role},
-      );
-      await AppState.instance.refresh();
-    } catch (e) {
+      await AppState.instance.switchRole(role);
       messenger
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          const SnackBar(content: Text('Could not switch. Try again.')),
+          SnackBar(
+            content: Text(role == 'freelancer'
+                ? 'You can now offer services.'
+                : 'You can now hire talent.'),
+          ),
         );
+    } on AppException catch (e) {
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(e.message)));
     }
   }
 

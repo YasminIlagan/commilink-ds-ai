@@ -80,3 +80,34 @@ Changed
 - android/app/src/main/AndroidManifest.xml - lets the app open file links
 
 - lib/screens/home_screen.dart - tapping the avatar on Home opens the side drawer
+
+## Round 3 · Fixes from the code review
+Database: run `supabase/schema_v3.sql` in the SQL Editor AFTER `schema.sql` and `schema_v2.sql`
+(safe to run more than once). Tested on Postgres 16 before adding it here.
+- switch_role(p_role) - powers the drawer's "Hire talent / Offer services" switch (the app already
+  called it, but it did not exist). Only client <-> freelancer; admins cannot switch; normal profile
+  updates still cannot change the role.
+- mock_withdraw(p_amount, p_method) - the wallet's Withdraw button (also called but missing).
+  Minimum ₱100, cannot exceed the balance, adds a "Withdrawal" transaction and an alert.
+- auto_release_overdue() - pays the freelancer when the client has not confirmed or reported a
+  problem within 3 days of delivery (the app promised this but nothing enforced it).
+  Runs every 15 minutes with pg_cron: Database -> Extensions -> enable pg_cron BEFORE running the
+  file. The app also runs it when it refreshes (at most every 5 minutes), so it works without pg_cron.
+- mock_top_up - server limit is now ₱100 - ₱50,000, the same as the MockPay screen (was 100,000).
+
+Before real users: Authentication -> Providers -> Email -> turn "Confirm email" back ON.
+The app handles it: sign-up says "check your email", and the required profile photo is now kept
+and uploaded right after the first sign-in (it used to be dropped).
+
+App changes
+- lib/main.dart - publishableKey (anonKey is deprecated; same key value)
+- lib/screens/post_service_screen.dart - Category dropdown uses initialValue (value is deprecated)
+- lib/data/app_state.dart - switchRole(), auto-release on refresh, keeps the sign-up photo
+- lib/widgets/app_drawer.dart - uses AppState.switchRole and shows the real error message
+- lib/utils/format.dart - formatPeso handles negative amounts (-₱650; it used to print ₱-,650)
+- Split into smaller files (same code, moved with Dart `part` files):
+  order_detail_screen.dart -> + order_detail_sections.dart, order_detail_sheets.dart
+  wallet_flow_screens.dart -> + wallet_flow_amount.dart, wallet_flow_otp.dart, wallet_flow_success.dart
+- Deleted (were unused): lib/data/sample_services.dart, lib/screens/home_placeholder_screen.dart
+- New tests: test/format_test.dart, test/validators_test.dart -> run `flutter test`
+- After pulling: open pubspec.yaml and click "Pub get" (flutter_svg was added for the logo)
