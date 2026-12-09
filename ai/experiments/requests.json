@@ -1,0 +1,2105 @@
+[
+ {
+  "id": 0,
+  "steps": [
+   "AI Development",
+   "Video Editing"
+  ],
+  "budget": 20000,
+  "deadline": 5
+ },
+ {
+  "id": 1,
+  "steps": [
+   "Articles & Blog Posts",
+   "Video Editing",
+   "Animated Explainers"
+  ],
+  "budget": 100000,
+  "deadline": 30
+ },
+ {
+  "id": 2,
+  "steps": [
+   "Software Development",
+   "Packaging & Label Design"
+  ],
+  "budget": 10000,
+  "deadline": 3
+ },
+ {
+  "id": 3,
+  "steps": [
+   "Brand Style Guides",
+   "Website Development"
+  ],
+  "budget": 100000,
+  "deadline": 25
+ },
+ {
+  "id": 4,
+  "steps": [
+   "Social Media Design",
+   "Brand Style Guides"
+  ],
+  "budget": 100000,
+  "deadline": 8
+ },
+ {
+  "id": 5,
+  "steps": [
+   "Brand Style Guides",
+   "Resume Writing",
+   "Software Development",
+   "Chatbot Development",
+   "AI Development"
+  ],
+  "budget": 50000,
+  "deadline": 14
+ },
+ {
+  "id": 6,
+  "steps": [
+   "Chatbot Development",
+   "Articles & Blog Posts",
+   "Brand Style Guides",
+   "Logo Design"
+  ],
+  "budget": 10000,
+  "deadline": 3
+ },
+ {
+  "id": 7,
+  "steps": [
+   "Animated Explainers",
+   "Logo Design",
+   "Video Editing",
+   "Software Development",
+   "Chatbot Development"
+  ],
+  "budget": 50000,
+  "deadline": 10
+ },
+ {
+  "id": 8,
+  "steps": [
+   "Packaging & Label Design",
+   "Animated Explainers"
+  ],
+  "budget": 30000,
+  "deadline": 7
+ },
+ {
+  "id": 9,
+  "steps": [
+   "Software Development",
+   "Brand Style Guides",
+   "Animated Explainers",
+   "AI Development"
+  ],
+  "budget": 20000,
+  "deadline": 30
+ },
+ {
+  "id": 10,
+  "steps": [
+   "Animated Explainers",
+   "Brand Style Guides",
+   "Website Development",
+   "Packaging & Label Design"
+  ],
+  "budget": 50000,
+  "deadline": 5
+ },
+ {
+  "id": 11,
+  "steps": [
+   "Articles & Blog Posts",
+   "Logo Design",
+   "Video Editing",
+   "Brand Style Guides"
+  ],
+  "budget": 30000,
+  "deadline": 30
+ },
+ {
+  "id": 12,
+  "steps": [
+   "Software Development",
+   "Trading Bots Development"
+  ],
+  "budget": 100000,
+  "deadline": 4
+ },
+ {
+  "id": 13,
+  "steps": [
+   "Articles & Blog Posts",
+   "Resume Writing",
+   "Packaging & Label Design"
+  ],
+  "budget": 100000,
+  "deadline": 17
+ },
+ {
+  "id": 14,
+  "steps": [
+   "Trading Bots Development",
+   "Logo Design",
+   "AI Development"
+  ],
+  "budget": 10000,
+  "deadline": 4
+ },
+ {
+  "id": 15,
+  "steps": [
+   "Packaging & Label Design",
+   "Chatbot Development",
+   "Animated Explainers",
+   "Brand Style Guides"
+  ],
+  "budget": 30000,
+  "deadline": 27
+ },
+ {
+  "id": 16,
+  "steps": [
+   "Trading Bots Development",
+   "Resume Writing",
+   "Packaging & Label Design"
+  ],
+  "budget": 50000,
+  "deadline": 8
+ },
+ {
+  "id": 17,
+  "steps": [
+   "Chatbot Development",
+   "Articles & Blog Posts",
+   "Brand Style Guides"
+  ],
+  "budget": 100000,
+  "deadline": 26
+ },
+ {
+  "id": 18,
+  "steps": [
+   "Video Editing",
+   "Software Development",
+   "Packaging & Label Design",
+   "Website Development"
+  ],
+  "budget": 30000,
+  "deadline": 6
+ },
+ {
+  "id": 19,
+  "steps": [
+   "Articles & Blog Posts",
+   "Social Media Design",
+   "Resume Writing"
+  ],
+  "budget": 10000,
+  "deadline": 11
+ },
+ {
+  "id": 20,
+  "steps": [
+   "Articles & Blog Posts",
+   "Trading Bots Development"
+  ],
+  "budget": 50000,
+  "deadline": 4
+ },
+ {
+  "id": 21,
+  "steps": [
+   "Packaging & Label Design",
+   "Website Development"
+  ],
+  "budget": 50000,
+  "deadline": 28
+ },
+ {
+  "id": 22,
+  "steps": [
+   "Social Media Design",
+   "AI Development",
+   "Trading Bots Development",
+   "Animated Explainers"
+  ],
+  "budget": 100000,
+  "deadline": 8
+ },
+ {
+  "id": 23,
+  "steps": [
+   "Website Development",
+   "Trading Bots Development",
+   "Logo Design",
+   "Animated Explainers"
+  ],
+  "budget": 50000,
+  "deadline": 18
+ },
+ {
+  "id": 24,
+  "steps": [
+   "Resume Writing",
+   "AI Development",
+   "Chatbot Development"
+  ],
+  "budget": 20000,
+  "deadline": 7
+ },
+ {
+  "id": 25,
+  "steps": [
+   "Trading Bots Development",
+   "Chatbot Development"
+  ],
+  "budget": 100000,
+  "deadline": 29
+ },
+ {
+  "id": 26,
+  "steps": [
+   "Articles & Blog Posts",
+   "Logo Design",
+   "Website Development"
+  ],
+  "budget": 100000,
+  "deadline": 7
+ },
+ {
+  "id": 27,
+  "steps": [
+   "Software Development",
+   "Logo Design"
+  ],
+  "budget": 10000,
+  "deadline": 24
+ },
+ {
+  "id": 28,
+  "steps": [
+   "Logo Design",
+   "Chatbot Development"
+  ],
+  "budget": 10000,
+  "deadline": 4
+ },
+ {
+  "id": 29,
+  "steps": [
+   "Software Development",
+   "Animated Explainers",
+   "Video Editing"
+  ],
+  "budget": 10000,
+  "deadline": 24
+ },
+ {
+  "id": 30,
+  "steps": [
+   "Articles & Blog Posts",
+   "Trading Bots Development",
+   "Resume Writing"
+  ],
+  "budget": 20000,
+  "deadline": 7
+ },
+ {
+  "id": 31,
+  "steps": [
+   "Social Media Design",
+   "Software Development",
+   "Packaging & Label Design",
+   "Brand Style Guides"
+  ],
+  "budget": 20000,
+  "deadline": 26
+ },
+ {
+  "id": 32,
+  "steps": [
+   "Packaging & Label Design",
+   "Trading Bots Development",
+   "Video Editing",
+   "Logo Design"
+  ],
+  "budget": 100000,
+  "deadline": 6
+ },
+ {
+  "id": 33,
+  "steps": [
+   "Animated Explainers",
+   "Brand Style Guides",
+   "Video Editing",
+   "Website Development",
+   "Logo Design"
+  ],
+  "budget": 100000,
+  "deadline": 9
+ },
+ {
+  "id": 34,
+  "steps": [
+   "Software Development",
+   "Brand Style Guides",
+   "AI Development"
+  ],
+  "budget": 10000,
+  "deadline": 3
+ },
+ {
+  "id": 35,
+  "steps": [
+   "Animated Explainers",
+   "AI Development",
+   "Logo Design"
+  ],
+  "budget": 100000,
+  "deadline": 11
+ },
+ {
+  "id": 36,
+  "steps": [
+   "Chatbot Development",
+   "Trading Bots Development",
+   "Resume Writing"
+  ],
+  "budget": 100000,
+  "deadline": 4
+ },
+ {
+  "id": 37,
+  "steps": [
+   "Video Editing",
+   "Software Development",
+   "Website Development"
+  ],
+  "budget": 20000,
+  "deadline": 24
+ },
+ {
+  "id": 38,
+  "steps": [
+   "Website Development",
+   "Packaging & Label Design",
+   "Brand Style Guides",
+   "Animated Explainers",
+   "Software Development"
+  ],
+  "budget": 50000,
+  "deadline": 8
+ },
+ {
+  "id": 39,
+  "steps": [
+   "Packaging & Label Design",
+   "Website Development",
+   "Resume Writing",
+   "AI Development"
+  ],
+  "budget": 10000,
+  "deadline": 30
+ },
+ {
+  "id": 40,
+  "steps": [
+   "Packaging & Label Design",
+   "Video Editing"
+  ],
+  "budget": 10000,
+  "deadline": 5
+ },
+ {
+  "id": 41,
+  "steps": [
+   "Brand Style Guides",
+   "Website Development",
+   "Social Media Design"
+  ],
+  "budget": 20000,
+  "deadline": 23
+ },
+ {
+  "id": 42,
+  "steps": [
+   "Articles & Blog Posts",
+   "Chatbot Development",
+   "Resume Writing",
+   "Brand Style Guides",
+   "Animated Explainers"
+  ],
+  "budget": 100000,
+  "deadline": 6
+ },
+ {
+  "id": 43,
+  "steps": [
+   "AI Development",
+   "Trading Bots Development"
+  ],
+  "budget": 10000,
+  "deadline": 26
+ },
+ {
+  "id": 44,
+  "steps": [
+   "Website Development",
+   "Brand Style Guides"
+  ],
+  "budget": 50000,
+  "deadline": 4
+ },
+ {
+  "id": 45,
+  "steps": [
+   "Resume Writing",
+   "Brand Style Guides",
+   "Packaging & Label Design",
+   "AI Development",
+   "Articles & Blog Posts"
+  ],
+  "budget": 10000,
+  "deadline": 21
+ },
+ {
+  "id": 46,
+  "steps": [
+   "Chatbot Development",
+   "Resume Writing",
+   "Website Development",
+   "Packaging & Label Design",
+   "Social Media Design"
+  ],
+  "budget": 50000,
+  "deadline": 8
+ },
+ {
+  "id": 47,
+  "steps": [
+   "Brand Style Guides",
+   "Chatbot Development",
+   "Website Development"
+  ],
+  "budget": 100000,
+  "deadline": 10
+ },
+ {
+  "id": 48,
+  "steps": [
+   "Video Editing",
+   "Logo Design"
+  ],
+  "budget": 10000,
+  "deadline": 3
+ },
+ {
+  "id": 49,
+  "steps": [
+   "Social Media Design",
+   "Website Development",
+   "Articles & Blog Posts",
+   "AI Development",
+   "Video Editing"
+  ],
+  "budget": 20000,
+  "deadline": 11
+ },
+ {
+  "id": 50,
+  "steps": [
+   "Software Development",
+   "Animated Explainers"
+  ],
+  "budget": 20000,
+  "deadline": 8
+ },
+ {
+  "id": 51,
+  "steps": [
+   "Animated Explainers",
+   "Software Development",
+   "Brand Style Guides",
+   "Video Editing",
+   "AI Development"
+  ],
+  "budget": 10000,
+  "deadline": 28
+ },
+ {
+  "id": 52,
+  "steps": [
+   "Trading Bots Development",
+   "Software Development",
+   "Video Editing",
+   "Social Media Design",
+   "Logo Design"
+  ],
+  "budget": 20000,
+  "deadline": 5
+ },
+ {
+  "id": 53,
+  "steps": [
+   "Brand Style Guides",
+   "Chatbot Development",
+   "Packaging & Label Design",
+   "Articles & Blog Posts"
+  ],
+  "budget": 30000,
+  "deadline": 30
+ },
+ {
+  "id": 54,
+  "steps": [
+   "Logo Design",
+   "Animated Explainers",
+   "AI Development",
+   "Resume Writing",
+   "Video Editing"
+  ],
+  "budget": 100000,
+  "deadline": 3
+ },
+ {
+  "id": 55,
+  "steps": [
+   "Social Media Design",
+   "Chatbot Development",
+   "Articles & Blog Posts"
+  ],
+  "budget": 10000,
+  "deadline": 20
+ },
+ {
+  "id": 56,
+  "steps": [
+   "Logo Design",
+   "Chatbot Development",
+   "Articles & Blog Posts"
+  ],
+  "budget": 100000,
+  "deadline": 6
+ },
+ {
+  "id": 57,
+  "steps": [
+   "Software Development",
+   "Trading Bots Development",
+   "Social Media Design",
+   "AI Development"
+  ],
+  "budget": 100000,
+  "deadline": 30
+ },
+ {
+  "id": 58,
+  "steps": [
+   "Trading Bots Development",
+   "Animated Explainers",
+   "Articles & Blog Posts",
+   "Chatbot Development"
+  ],
+  "budget": 10000,
+  "deadline": 3
+ },
+ {
+  "id": 59,
+  "steps": [
+   "Chatbot Development",
+   "Website Development",
+   "Software Development"
+  ],
+  "budget": 30000,
+  "deadline": 15
+ },
+ {
+  "id": 60,
+  "steps": [
+   "Trading Bots Development",
+   "Website Development",
+   "Chatbot Development"
+  ],
+  "budget": 50000,
+  "deadline": 7
+ },
+ {
+  "id": 61,
+  "steps": [
+   "AI Development",
+   "Animated Explainers",
+   "Trading Bots Development",
+   "Packaging & Label Design"
+  ],
+  "budget": 10000,
+  "deadline": 17
+ },
+ {
+  "id": 62,
+  "steps": [
+   "Logo Design",
+   "Articles & Blog Posts"
+  ],
+  "budget": 30000,
+  "deadline": 8
+ },
+ {
+  "id": 63,
+  "steps": [
+   "Video Editing",
+   "Resume Writing",
+   "Social Media Design"
+  ],
+  "budget": 100000,
+  "deadline": 22
+ },
+ {
+  "id": 64,
+  "steps": [
+   "Animated Explainers",
+   "Website Development"
+  ],
+  "budget": 20000,
+  "deadline": 8
+ },
+ {
+  "id": 65,
+  "steps": [
+   "Logo Design",
+   "Software Development"
+  ],
+  "budget": 20000,
+  "deadline": 26
+ },
+ {
+  "id": 66,
+  "steps": [
+   "Articles & Blog Posts",
+   "AI Development",
+   "Chatbot Development",
+   "Logo Design",
+   "Video Editing"
+  ],
+  "budget": 20000,
+  "deadline": 5
+ },
+ {
+  "id": 67,
+  "steps": [
+   "Trading Bots Development",
+   "Animated Explainers",
+   "Logo Design"
+  ],
+  "budget": 50000,
+  "deadline": 26
+ },
+ {
+  "id": 68,
+  "steps": [
+   "Brand Style Guides",
+   "Articles & Blog Posts",
+   "Video Editing"
+  ],
+  "budget": 10000,
+  "deadline": 6
+ },
+ {
+  "id": 69,
+  "steps": [
+   "Video Editing",
+   "Logo Design",
+   "Packaging & Label Design"
+  ],
+  "budget": 20000,
+  "deadline": 30
+ },
+ {
+  "id": 70,
+  "steps": [
+   "Articles & Blog Posts",
+   "Video Editing",
+   "Animated Explainers",
+   "Packaging & Label Design"
+  ],
+  "budget": 50000,
+  "deadline": 3
+ },
+ {
+  "id": 71,
+  "steps": [
+   "Brand Style Guides",
+   "Resume Writing",
+   "Logo Design"
+  ],
+  "budget": 20000,
+  "deadline": 18
+ },
+ {
+  "id": 72,
+  "steps": [
+   "AI Development",
+   "Trading Bots Development",
+   "Brand Style Guides"
+  ],
+  "budget": 30000,
+  "deadline": 6
+ },
+ {
+  "id": 73,
+  "steps": [
+   "Animated Explainers",
+   "Chatbot Development",
+   "Logo Design",
+   "Social Media Design"
+  ],
+  "budget": 100000,
+  "deadline": 21
+ },
+ {
+  "id": 74,
+  "steps": [
+   "AI Development",
+   "Animated Explainers",
+   "Chatbot Development",
+   "Articles & Blog Posts"
+  ],
+  "budget": 30000,
+  "deadline": 7
+ },
+ {
+  "id": 75,
+  "steps": [
+   "Animated Explainers",
+   "Software Development"
+  ],
+  "budget": 30000,
+  "deadline": 22
+ },
+ {
+  "id": 76,
+  "steps": [
+   "Packaging & Label Design",
+   "Software Development",
+   "Social Media Design",
+   "Animated Explainers"
+  ],
+  "budget": 100000,
+  "deadline": 6
+ },
+ {
+  "id": 77,
+  "steps": [
+   "Chatbot Development",
+   "AI Development",
+   "Packaging & Label Design"
+  ],
+  "budget": 100000,
+  "deadline": 9
+ },
+ {
+  "id": 78,
+  "steps": [
+   "Logo Design",
+   "Packaging & Label Design",
+   "Animated Explainers"
+  ],
+  "budget": 30000,
+  "deadline": 8
+ },
+ {
+  "id": 79,
+  "steps": [
+   "Trading Bots Development",
+   "Animated Explainers",
+   "Chatbot Development",
+   "Social Media Design"
+  ],
+  "budget": 50000,
+  "deadline": 18
+ },
+ {
+  "id": 80,
+  "steps": [
+   "Packaging & Label Design",
+   "Video Editing",
+   "Chatbot Development",
+   "Social Media Design"
+  ],
+  "budget": 20000,
+  "deadline": 4
+ },
+ {
+  "id": 81,
+  "steps": [
+   "Trading Bots Development",
+   "Packaging & Label Design",
+   "Website Development",
+   "Articles & Blog Posts",
+   "Chatbot Development"
+  ],
+  "budget": 100000,
+  "deadline": 21
+ },
+ {
+  "id": 82,
+  "steps": [
+   "Chatbot Development",
+   "Website Development"
+  ],
+  "budget": 50000,
+  "deadline": 4
+ },
+ {
+  "id": 83,
+  "steps": [
+   "Resume Writing",
+   "Website Development",
+   "Video Editing",
+   "Brand Style Guides"
+  ],
+  "budget": 50000,
+  "deadline": 25
+ },
+ {
+  "id": 84,
+  "steps": [
+   "Trading Bots Development",
+   "Animated Explainers",
+   "Chatbot Development"
+  ],
+  "budget": 100000,
+  "deadline": 7
+ },
+ {
+  "id": 85,
+  "steps": [
+   "Animated Explainers",
+   "Brand Style Guides",
+   "Trading Bots Development",
+   "Chatbot Development"
+  ],
+  "budget": 20000,
+  "deadline": 16
+ },
+ {
+  "id": 86,
+  "steps": [
+   "AI Development",
+   "Website Development",
+   "Brand Style Guides"
+  ],
+  "budget": 100000,
+  "deadline": 6
+ },
+ {
+  "id": 87,
+  "steps": [
+   "Resume Writing",
+   "Packaging & Label Design"
+  ],
+  "budget": 100000,
+  "deadline": 29
+ },
+ {
+  "id": 88,
+  "steps": [
+   "Video Editing",
+   "Website Development",
+   "Packaging & Label Design"
+  ],
+  "budget": 50000,
+  "deadline": 6
+ },
+ {
+  "id": 89,
+  "steps": [
+   "Articles & Blog Posts",
+   "Trading Bots Development",
+   "AI Development"
+  ],
+  "budget": 50000,
+  "deadline": 12
+ },
+ {
+  "id": 90,
+  "steps": [
+   "Articles & Blog Posts",
+   "Video Editing",
+   "Social Media Design"
+  ],
+  "budget": 10000,
+  "deadline": 6
+ },
+ {
+  "id": 91,
+  "steps": [
+   "Animated Explainers",
+   "Resume Writing",
+   "Articles & Blog Posts"
+  ],
+  "budget": 100000,
+  "deadline": 23
+ },
+ {
+  "id": 92,
+  "steps": [
+   "Website Development",
+   "Resume Writing",
+   "Software Development",
+   "Social Media Design"
+  ],
+  "budget": 100000,
+  "deadline": 6
+ },
+ {
+  "id": 93,
+  "steps": [
+   "Articles & Blog Posts",
+   "Video Editing",
+   "Resume Writing",
+   "Trading Bots Development",
+   "Chatbot Development"
+  ],
+  "budget": 30000,
+  "deadline": 16
+ },
+ {
+  "id": 94,
+  "steps": [
+   "Trading Bots Development",
+   "Brand Style Guides",
+   "Chatbot Development",
+   "Resume Writing",
+   "Animated Explainers"
+  ],
+  "budget": 30000,
+  "deadline": 8
+ },
+ {
+  "id": 95,
+  "steps": [
+   "Chatbot Development",
+   "Logo Design",
+   "Video Editing"
+  ],
+  "budget": 10000,
+  "deadline": 26
+ },
+ {
+  "id": 96,
+  "steps": [
+   "Articles & Blog Posts",
+   "Brand Style Guides",
+   "Packaging & Label Design"
+  ],
+  "budget": 20000,
+  "deadline": 8
+ },
+ {
+  "id": 97,
+  "steps": [
+   "Animated Explainers",
+   "Packaging & Label Design",
+   "Video Editing"
+  ],
+  "budget": 100000,
+  "deadline": 19
+ },
+ {
+  "id": 98,
+  "steps": [
+   "Packaging & Label Design",
+   "AI Development",
+   "Brand Style Guides",
+   "Website Development",
+   "Software Development"
+  ],
+  "budget": 10000,
+  "deadline": 7
+ },
+ {
+  "id": 99,
+  "steps": [
+   "Resume Writing",
+   "AI Development",
+   "Logo Design",
+   "Chatbot Development",
+   "Packaging & Label Design"
+  ],
+  "budget": 100000,
+  "deadline": 22
+ },
+ {
+  "id": 100,
+  "steps": [
+   "Resume Writing",
+   "Brand Style Guides",
+   "Chatbot Development"
+  ],
+  "budget": 50000,
+  "deadline": 6
+ },
+ {
+  "id": 101,
+  "steps": [
+   "Packaging & Label Design",
+   "Logo Design"
+  ],
+  "budget": 50000,
+  "deadline": 30
+ },
+ {
+  "id": 102,
+  "steps": [
+   "Resume Writing",
+   "Articles & Blog Posts",
+   "Software Development"
+  ],
+  "budget": 10000,
+  "deadline": 7
+ },
+ {
+  "id": 103,
+  "steps": [
+   "Software Development",
+   "Website Development",
+   "Trading Bots Development",
+   "AI Development",
+   "Animated Explainers"
+  ],
+  "budget": 50000,
+  "deadline": 29
+ },
+ {
+  "id": 104,
+  "steps": [
+   "Resume Writing",
+   "Articles & Blog Posts",
+   "AI Development"
+  ],
+  "budget": 50000,
+  "deadline": 5
+ },
+ {
+  "id": 105,
+  "steps": [
+   "Brand Style Guides",
+   "Resume Writing",
+   "Logo Design",
+   "Trading Bots Development"
+  ],
+  "budget": 30000,
+  "deadline": 21
+ },
+ {
+  "id": 106,
+  "steps": [
+   "Chatbot Development",
+   "Animated Explainers",
+   "Resume Writing",
+   "AI Development",
+   "Social Media Design"
+  ],
+  "budget": 30000,
+  "deadline": 3
+ },
+ {
+  "id": 107,
+  "steps": [
+   "Trading Bots Development",
+   "Animated Explainers",
+   "Website Development"
+  ],
+  "budget": 10000,
+  "deadline": 10
+ },
+ {
+  "id": 108,
+  "steps": [
+   "Brand Style Guides",
+   "AI Development",
+   "Software Development"
+  ],
+  "budget": 20000,
+  "deadline": 4
+ },
+ {
+  "id": 109,
+  "steps": [
+   "Resume Writing",
+   "Trading Bots Development",
+   "Animated Explainers"
+  ],
+  "budget": 20000,
+  "deadline": 27
+ },
+ {
+  "id": 110,
+  "steps": [
+   "Video Editing",
+   "Chatbot Development",
+   "Logo Design",
+   "Articles & Blog Posts",
+   "Animated Explainers"
+  ],
+  "budget": 30000,
+  "deadline": 4
+ },
+ {
+  "id": 111,
+  "steps": [
+   "Software Development",
+   "AI Development"
+  ],
+  "budget": 100000,
+  "deadline": 18
+ },
+ {
+  "id": 112,
+  "steps": [
+   "Packaging & Label Design",
+   "Video Editing",
+   "Brand Style Guides",
+   "Animated Explainers",
+   "Trading Bots Development"
+  ],
+  "budget": 30000,
+  "deadline": 3
+ },
+ {
+  "id": 113,
+  "steps": [
+   "Website Development",
+   "Software Development"
+  ],
+  "budget": 30000,
+  "deadline": 10
+ },
+ {
+  "id": 114,
+  "steps": [
+   "Trading Bots Development",
+   "Logo Design",
+   "Animated Explainers",
+   "Social Media Design",
+   "Video Editing"
+  ],
+  "budget": 50000,
+  "deadline": 3
+ },
+ {
+  "id": 115,
+  "steps": [
+   "Animated Explainers",
+   "Packaging & Label Design",
+   "Logo Design",
+   "Resume Writing",
+   "Articles & Blog Posts"
+  ],
+  "budget": 20000,
+  "deadline": 22
+ },
+ {
+  "id": 116,
+  "steps": [
+   "Software Development",
+   "Social Media Design",
+   "Resume Writing",
+   "Trading Bots Development"
+  ],
+  "budget": 100000,
+  "deadline": 6
+ },
+ {
+  "id": 117,
+  "steps": [
+   "Logo Design",
+   "Brand Style Guides",
+   "Animated Explainers",
+   "Chatbot Development"
+  ],
+  "budget": 20000,
+  "deadline": 23
+ },
+ {
+  "id": 118,
+  "steps": [
+   "Software Development",
+   "Website Development",
+   "Trading Bots Development",
+   "Packaging & Label Design",
+   "Logo Design"
+  ],
+  "budget": 50000,
+  "deadline": 3
+ },
+ {
+  "id": 119,
+  "steps": [
+   "Articles & Blog Posts",
+   "Resume Writing",
+   "Brand Style Guides",
+   "Logo Design"
+  ],
+  "budget": 30000,
+  "deadline": 17
+ },
+ {
+  "id": 120,
+  "steps": [
+   "Software Development",
+   "Video Editing",
+   "Chatbot Development",
+   "Social Media Design"
+  ],
+  "budget": 100000,
+  "deadline": 3
+ },
+ {
+  "id": 121,
+  "steps": [
+   "Animated Explainers",
+   "Brand Style Guides",
+   "Packaging & Label Design"
+  ],
+  "budget": 100000,
+  "deadline": 24
+ },
+ {
+  "id": 122,
+  "steps": [
+   "Video Editing",
+   "Resume Writing",
+   "Trading Bots Development"
+  ],
+  "budget": 50000,
+  "deadline": 8
+ },
+ {
+  "id": 123,
+  "steps": [
+   "Website Development",
+   "AI Development",
+   "Animated Explainers",
+   "Chatbot Development",
+   "Brand Style Guides"
+  ],
+  "budget": 20000,
+  "deadline": 21
+ },
+ {
+  "id": 124,
+  "steps": [
+   "Trading Bots Development",
+   "Software Development",
+   "Logo Design",
+   "Resume Writing"
+  ],
+  "budget": 100000,
+  "deadline": 7
+ },
+ {
+  "id": 125,
+  "steps": [
+   "Packaging & Label Design",
+   "Video Editing",
+   "Social Media Design",
+   "Logo Design"
+  ],
+  "budget": 50000,
+  "deadline": 20
+ },
+ {
+  "id": 126,
+  "steps": [
+   "Chatbot Development",
+   "Website Development",
+   "Brand Style Guides",
+   "Animated Explainers"
+  ],
+  "budget": 20000,
+  "deadline": 8
+ },
+ {
+  "id": 127,
+  "steps": [
+   "Animated Explainers",
+   "Video Editing",
+   "Social Media Design",
+   "Articles & Blog Posts"
+  ],
+  "budget": 20000,
+  "deadline": 15
+ },
+ {
+  "id": 128,
+  "steps": [
+   "Chatbot Development",
+   "Video Editing",
+   "Software Development",
+   "Social Media Design",
+   "Website Development"
+  ],
+  "budget": 20000,
+  "deadline": 3
+ },
+ {
+  "id": 129,
+  "steps": [
+   "Brand Style Guides",
+   "Logo Design",
+   "Articles & Blog Posts",
+   "Chatbot Development"
+  ],
+  "budget": 100000,
+  "deadline": 9
+ },
+ {
+  "id": 130,
+  "steps": [
+   "Chatbot Development",
+   "AI Development",
+   "Video Editing"
+  ],
+  "budget": 30000,
+  "deadline": 7
+ },
+ {
+  "id": 131,
+  "steps": [
+   "Trading Bots Development",
+   "Resume Writing",
+   "Animated Explainers"
+  ],
+  "budget": 100000,
+  "deadline": 9
+ },
+ {
+  "id": 132,
+  "steps": [
+   "Resume Writing",
+   "Website Development",
+   "Video Editing",
+   "Logo Design"
+  ],
+  "budget": 10000,
+  "deadline": 4
+ },
+ {
+  "id": 133,
+  "steps": [
+   "Resume Writing",
+   "Animated Explainers",
+   "Video Editing",
+   "Packaging & Label Design"
+  ],
+  "budget": 10000,
+  "deadline": 24
+ },
+ {
+  "id": 134,
+  "steps": [
+   "Articles & Blog Posts",
+   "Website Development"
+  ],
+  "budget": 30000,
+  "deadline": 7
+ },
+ {
+  "id": 135,
+  "steps": [
+   "Brand Style Guides",
+   "Animated Explainers"
+  ],
+  "budget": 50000,
+  "deadline": 26
+ },
+ {
+  "id": 136,
+  "steps": [
+   "Website Development",
+   "Social Media Design",
+   "Packaging & Label Design"
+  ],
+  "budget": 50000,
+  "deadline": 6
+ },
+ {
+  "id": 137,
+  "steps": [
+   "Software Development",
+   "Packaging & Label Design",
+   "Chatbot Development",
+   "Website Development"
+  ],
+  "budget": 10000,
+  "deadline": 28
+ },
+ {
+  "id": 138,
+  "steps": [
+   "Website Development",
+   "Brand Style Guides"
+  ],
+  "budget": 20000,
+  "deadline": 8
+ },
+ {
+  "id": 139,
+  "steps": [
+   "Trading Bots Development",
+   "Animated Explainers",
+   "Articles & Blog Posts",
+   "Brand Style Guides"
+  ],
+  "budget": 100000,
+  "deadline": 14
+ },
+ {
+  "id": 140,
+  "steps": [
+   "Articles & Blog Posts",
+   "AI Development"
+  ],
+  "budget": 50000,
+  "deadline": 6
+ },
+ {
+  "id": 141,
+  "steps": [
+   "Chatbot Development",
+   "AI Development",
+   "Brand Style Guides",
+   "Website Development",
+   "Software Development"
+  ],
+  "budget": 10000,
+  "deadline": 23
+ },
+ {
+  "id": 142,
+  "steps": [
+   "Chatbot Development",
+   "Trading Bots Development",
+   "Software Development"
+  ],
+  "budget": 20000,
+  "deadline": 8
+ },
+ {
+  "id": 143,
+  "steps": [
+   "Animated Explainers",
+   "Social Media Design",
+   "Brand Style Guides",
+   "Articles & Blog Posts",
+   "Chatbot Development"
+  ],
+  "budget": 10000,
+  "deadline": 13
+ },
+ {
+  "id": 144,
+  "steps": [
+   "Articles & Blog Posts",
+   "Chatbot Development"
+  ],
+  "budget": 100000,
+  "deadline": 7
+ },
+ {
+  "id": 145,
+  "steps": [
+   "Resume Writing",
+   "Animated Explainers",
+   "Website Development",
+   "Chatbot Development"
+  ],
+  "budget": 30000,
+  "deadline": 21
+ },
+ {
+  "id": 146,
+  "steps": [
+   "Resume Writing",
+   "Animated Explainers",
+   "Software Development",
+   "AI Development",
+   "Packaging & Label Design"
+  ],
+  "budget": 30000,
+  "deadline": 8
+ },
+ {
+  "id": 147,
+  "steps": [
+   "AI Development",
+   "Animated Explainers",
+   "Brand Style Guides",
+   "Software Development"
+  ],
+  "budget": 10000,
+  "deadline": 27
+ },
+ {
+  "id": 148,
+  "steps": [
+   "Software Development",
+   "AI Development",
+   "Articles & Blog Posts",
+   "Resume Writing"
+  ],
+  "budget": 50000,
+  "deadline": 7
+ },
+ {
+  "id": 149,
+  "steps": [
+   "Articles & Blog Posts",
+   "Software Development",
+   "Packaging & Label Design",
+   "Resume Writing"
+  ],
+  "budget": 50000,
+  "deadline": 11
+ },
+ {
+  "id": 150,
+  "steps": [
+   "Packaging & Label Design",
+   "Logo Design",
+   "Video Editing",
+   "Animated Explainers"
+  ],
+  "budget": 30000,
+  "deadline": 4
+ },
+ {
+  "id": 151,
+  "steps": [
+   "Video Editing",
+   "Resume Writing",
+   "Chatbot Development",
+   "Packaging & Label Design",
+   "Social Media Design"
+  ],
+  "budget": 50000,
+  "deadline": 10
+ },
+ {
+  "id": 152,
+  "steps": [
+   "Logo Design",
+   "Chatbot Development"
+  ],
+  "budget": 10000,
+  "deadline": 5
+ },
+ {
+  "id": 153,
+  "steps": [
+   "Social Media Design",
+   "AI Development",
+   "Trading Bots Development",
+   "Website Development",
+   "Resume Writing"
+  ],
+  "budget": 10000,
+  "deadline": 22
+ },
+ {
+  "id": 154,
+  "steps": [
+   "Social Media Design",
+   "Logo Design",
+   "Software Development"
+  ],
+  "budget": 50000,
+  "deadline": 6
+ },
+ {
+  "id": 155,
+  "steps": [
+   "Brand Style Guides",
+   "Chatbot Development"
+  ],
+  "budget": 20000,
+  "deadline": 26
+ },
+ {
+  "id": 156,
+  "steps": [
+   "Resume Writing",
+   "Video Editing",
+   "Website Development",
+   "Animated Explainers"
+  ],
+  "budget": 100000,
+  "deadline": 3
+ },
+ {
+  "id": 157,
+  "steps": [
+   "Video Editing",
+   "Articles & Blog Posts",
+   "Chatbot Development"
+  ],
+  "budget": 10000,
+  "deadline": 26
+ },
+ {
+  "id": 158,
+  "steps": [
+   "Animated Explainers",
+   "Brand Style Guides",
+   "Website Development",
+   "Resume Writing",
+   "Trading Bots Development"
+  ],
+  "budget": 20000,
+  "deadline": 8
+ },
+ {
+  "id": 159,
+  "steps": [
+   "Video Editing",
+   "Chatbot Development",
+   "Social Media Design",
+   "Website Development",
+   "Packaging & Label Design"
+  ],
+  "budget": 50000,
+  "deadline": 24
+ },
+ {
+  "id": 160,
+  "steps": [
+   "Resume Writing",
+   "Social Media Design",
+   "Articles & Blog Posts"
+  ],
+  "budget": 20000,
+  "deadline": 6
+ },
+ {
+  "id": 161,
+  "steps": [
+   "Animated Explainers",
+   "Chatbot Development",
+   "Packaging & Label Design"
+  ],
+  "budget": 100000,
+  "deadline": 19
+ },
+ {
+  "id": 162,
+  "steps": [
+   "AI Development",
+   "Chatbot Development",
+   "Video Editing",
+   "Software Development"
+  ],
+  "budget": 50000,
+  "deadline": 7
+ },
+ {
+  "id": 163,
+  "steps": [
+   "Resume Writing",
+   "Social Media Design",
+   "Website Development"
+  ],
+  "budget": 30000,
+  "deadline": 20
+ },
+ {
+  "id": 164,
+  "steps": [
+   "Resume Writing",
+   "Logo Design",
+   "Brand Style Guides",
+   "Trading Bots Development",
+   "Packaging & Label Design"
+  ],
+  "budget": 50000,
+  "deadline": 4
+ },
+ {
+  "id": 165,
+  "steps": [
+   "Logo Design",
+   "Video Editing"
+  ],
+  "budget": 50000,
+  "deadline": 24
+ },
+ {
+  "id": 166,
+  "steps": [
+   "Trading Bots Development",
+   "Website Development",
+   "Articles & Blog Posts",
+   "Resume Writing",
+   "AI Development"
+  ],
+  "budget": 100000,
+  "deadline": 4
+ },
+ {
+  "id": 167,
+  "steps": [
+   "Animated Explainers",
+   "Resume Writing",
+   "Website Development",
+   "Social Media Design"
+  ],
+  "budget": 10000,
+  "deadline": 23
+ },
+ {
+  "id": 168,
+  "steps": [
+   "Packaging & Label Design",
+   "Trading Bots Development",
+   "Articles & Blog Posts"
+  ],
+  "budget": 50000,
+  "deadline": 3
+ },
+ {
+  "id": 169,
+  "steps": [
+   "Logo Design",
+   "Software Development",
+   "Packaging & Label Design",
+   "Animated Explainers"
+  ],
+  "budget": 100000,
+  "deadline": 19
+ },
+ {
+  "id": 170,
+  "steps": [
+   "Logo Design",
+   "Trading Bots Development",
+   "Resume Writing",
+   "Social Media Design",
+   "AI Development"
+  ],
+  "budget": 10000,
+  "deadline": 7
+ },
+ {
+  "id": 171,
+  "steps": [
+   "Trading Bots Development",
+   "Website Development",
+   "Chatbot Development"
+  ],
+  "budget": 10000,
+  "deadline": 16
+ },
+ {
+  "id": 172,
+  "steps": [
+   "Animated Explainers",
+   "Trading Bots Development",
+   "Website Development",
+   "Resume Writing",
+   "Articles & Blog Posts"
+  ],
+  "budget": 30000,
+  "deadline": 8
+ },
+ {
+  "id": 173,
+  "steps": [
+   "AI Development",
+   "Logo Design"
+  ],
+  "budget": 30000,
+  "deadline": 10
+ },
+ {
+  "id": 174,
+  "steps": [
+   "Logo Design",
+   "Packaging & Label Design",
+   "Articles & Blog Posts",
+   "Brand Style Guides"
+  ],
+  "budget": 50000,
+  "deadline": 7
+ },
+ {
+  "id": 175,
+  "steps": [
+   "Articles & Blog Posts",
+   "Website Development",
+   "Animated Explainers"
+  ],
+  "budget": 50000,
+  "deadline": 28
+ },
+ {
+  "id": 176,
+  "steps": [
+   "Resume Writing",
+   "Software Development",
+   "Articles & Blog Posts"
+  ],
+  "budget": 50000,
+  "deadline": 4
+ },
+ {
+  "id": 177,
+  "steps": [
+   "Resume Writing",
+   "Chatbot Development",
+   "Trading Bots Development",
+   "AI Development"
+  ],
+  "budget": 30000,
+  "deadline": 23
+ },
+ {
+  "id": 178,
+  "steps": [
+   "Animated Explainers",
+   "Resume Writing",
+   "Logo Design"
+  ],
+  "budget": 30000,
+  "deadline": 7
+ },
+ {
+  "id": 179,
+  "steps": [
+   "Video Editing",
+   "Chatbot Development",
+   "Resume Writing",
+   "Website Development",
+   "Brand Style Guides"
+  ],
+  "budget": 50000,
+  "deadline": 21
+ },
+ {
+  "id": 180,
+  "steps": [
+   "Brand Style Guides",
+   "Packaging & Label Design"
+  ],
+  "budget": 30000,
+  "deadline": 7
+ },
+ {
+  "id": 181,
+  "steps": [
+   "Video Editing",
+   "Chatbot Development",
+   "AI Development",
+   "Packaging & Label Design"
+  ],
+  "budget": 10000,
+  "deadline": 17
+ },
+ {
+  "id": 182,
+  "steps": [
+   "Software Development",
+   "Video Editing"
+  ],
+  "budget": 30000,
+  "deadline": 6
+ },
+ {
+  "id": 183,
+  "steps": [
+   "Software Development",
+   "Logo Design",
+   "Brand Style Guides"
+  ],
+  "budget": 20000,
+  "deadline": 29
+ },
+ {
+  "id": 184,
+  "steps": [
+   "Trading Bots Development",
+   "Video Editing",
+   "Website Development",
+   "Articles & Blog Posts"
+  ],
+  "budget": 10000,
+  "deadline": 8
+ },
+ {
+  "id": 185,
+  "steps": [
+   "Chatbot Development",
+   "Resume Writing"
+  ],
+  "budget": 100000,
+  "deadline": 10
+ },
+ {
+  "id": 186,
+  "steps": [
+   "Video Editing",
+   "Articles & Blog Posts",
+   "Animated Explainers",
+   "Chatbot Development"
+  ],
+  "budget": 50000,
+  "deadline": 5
+ },
+ {
+  "id": 187,
+  "steps": [
+   "Brand Style Guides",
+   "Articles & Blog Posts",
+   "Social Media Design"
+  ],
+  "budget": 100000,
+  "deadline": 20
+ },
+ {
+  "id": 188,
+  "steps": [
+   "Articles & Blog Posts",
+   "Chatbot Development",
+   "Resume Writing",
+   "Video Editing"
+  ],
+  "budget": 30000,
+  "deadline": 8
+ },
+ {
+  "id": 189,
+  "steps": [
+   "Resume Writing",
+   "Animated Explainers"
+  ],
+  "budget": 20000,
+  "deadline": 13
+ },
+ {
+  "id": 190,
+  "steps": [
+   "Website Development",
+   "Social Media Design",
+   "Logo Design",
+   "Animated Explainers",
+   "Packaging & Label Design"
+  ],
+  "budget": 30000,
+  "deadline": 3
+ },
+ {
+  "id": 191,
+  "steps": [
+   "Resume Writing",
+   "Logo Design"
+  ],
+  "budget": 30000,
+  "deadline": 30
+ },
+ {
+  "id": 192,
+  "steps": [
+   "Trading Bots Development",
+   "Logo Design",
+   "Animated Explainers",
+   "Brand Style Guides",
+   "Resume Writing"
+  ],
+  "budget": 100000,
+  "deadline": 3
+ },
+ {
+  "id": 193,
+  "steps": [
+   "Software Development",
+   "Brand Style Guides",
+   "Trading Bots Development",
+   "Animated Explainers"
+  ],
+  "budget": 50000,
+  "deadline": 29
+ },
+ {
+  "id": 194,
+  "steps": [
+   "Trading Bots Development",
+   "Packaging & Label Design",
+   "Animated Explainers",
+   "Articles & Blog Posts"
+  ],
+  "budget": 10000,
+  "deadline": 3
+ },
+ {
+  "id": 195,
+  "steps": [
+   "Resume Writing",
+   "Animated Explainers",
+   "Video Editing",
+   "Brand Style Guides"
+  ],
+  "budget": 20000,
+  "deadline": 26
+ },
+ {
+  "id": 196,
+  "steps": [
+   "Resume Writing",
+   "Logo Design",
+   "Trading Bots Development",
+   "Social Media Design",
+   "Packaging & Label Design"
+  ],
+  "budget": 20000,
+  "deadline": 7
+ },
+ {
+  "id": 197,
+  "steps": [
+   "Trading Bots Development",
+   "Animated Explainers",
+   "Resume Writing",
+   "Software Development",
+   "Packaging & Label Design"
+  ],
+  "budget": 10000,
+  "deadline": 17
+ },
+ {
+  "id": 198,
+  "steps": [
+   "Brand Style Guides",
+   "Resume Writing",
+   "Video Editing",
+   "Website Development"
+  ],
+  "budget": 10000,
+  "deadline": 5
+ },
+ {
+  "id": 199,
+  "steps": [
+   "Social Media Design",
+   "Trading Bots Development",
+   "Logo Design",
+   "AI Development"
+  ],
+  "budget": 30000,
+  "deadline": 21
+ }
+]

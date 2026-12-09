@@ -1,0 +1,46 @@
+{
+    "found": true,
+    "algorithm": "astar",
+    "objective": "cheapest",
+    "steps": [
+        {
+            "listing": 520,
+            "title": "design a professional brand logo design",
+            "step": "Logo Design",
+            "tier": "basic",
+            "price": 320.54,
+            "days": 1,
+            "trust": 4.807,
+            "category": "Design",
+            "review_count": 264
+        },
+        {
+            "listing": 502,
+            "title": "be bubble developer for bubble websites, bubble mvp, saas",
+            "step": "Website Development",
+            "tier": "basic",
+            "price": 2564.36,
+            "days": 1,
+            "trust": 4.957,
+            "category": "Programming",
+            "review_count": 25
+        },
+        {
+            "listing": 305,
+            "title": "create engaging 2d animated explainer video",
+            "step": "Animated Explainers",
+            "tier": "basic",
+            "price": 3846.54,
+            "days": 1,
+            "trust": 4.9,
+            "category": "Video",
+            "review_count": 1607
+        }
+    ],
+    "total_price": 6731.44,
+    "total_days": 3,
+    "avg_trust": 4.888,
+    "cost": 6731.44,
+    "expanded": 3,
+    "ms": 0.39
+}
