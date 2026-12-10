@@ -16,14 +16,14 @@ class MarketInsightsScreen extends StatefulWidget {
 }
 
 class _MarketInsightsScreenState extends State<MarketInsightsScreen> {
-  static const List<String> _categories = [
-    'Design',
-    'Programming',
-    'Video',
-    'Writing',
-  ];
+  static const Map<String, IconData> _categories = {
+    'Design': Icons.brush_rounded,
+    'Programming': Icons.code_rounded,
+    'Video': Icons.movie_rounded,
+    'Writing': Icons.article_rounded,
+  };
 
-  late Future<LoadedInsights> _future = loadInsights();
+  late final Future<LoadedInsights> _future = loadInsights();
   String _category = 'Design';
 
   @override
@@ -64,21 +64,19 @@ class _MarketInsightsScreenState extends State<MarketInsightsScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(24, 4, 24, 24),
       children: [
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
+        _hero(data),
+        const SizedBox(height: 16),
+        Row(
           children: [
-            for (final c in _categories)
-              ChoiceChip(
-                label: Text(c),
-                selected: c == _category,
-                onSelected: (_) => setState(() => _category = c),
-              ),
+            for (final entry in _categories.entries) ...[
+              Expanded(child: _categoryButton(entry.key, entry.value)),
+              if (entry.key != _categories.keys.last) const SizedBox(width: 8),
+            ],
           ],
         ),
         const SizedBox(height: 16),
-        if (category != null) ..._tiers(category),
-        const SizedBox(height: 16),
+        if (category != null) ..._categoryBody(category),
+        const SizedBox(height: 6),
         _panel([
           Text('Share of listings', style: AppText.title16),
           const SizedBox(height: 4),
@@ -87,13 +85,13 @@ class _MarketInsightsScreenState extends State<MarketInsightsScreen> {
             style: AppText.caption11,
           ),
           const SizedBox(height: 10),
-          for (final name in [..._categories, 'Other'])
+          for (final name in [..._categories.keys, 'Other'])
             _shareRow(name, data.categories[name]?.share ?? 0),
         ]),
         const SizedBox(height: 16),
         Text(
           'Source: Fiverr Gigs dataset (Ahad690, CC BY 4.0), '
-          '${data.totalListings} deduplicated records. USD 1 = PHP '
+          '${_thousands(data.totalListings)} deduplicated records. USD 1 = PHP '
           '${data.usdToPhp} (BSP). Updated ${data.generated}. '
           'Advertised prices, not Philippine market rates.',
           style: AppText.caption11,
@@ -102,46 +100,263 @@ class _MarketInsightsScreenState extends State<MarketInsightsScreen> {
     );
   }
 
-  List<Widget> _tiers(CategoryInsight category) {
+  Widget _hero(Insights data) {
+    return Container(
+      width: double.infinity,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [AppColors.wine900, AppColors.wine700],
+        ),
+        borderRadius: BorderRadius.circular(24),
+      ),
+      child: Stack(
+        children: [
+          Positioned(
+            right: -40,
+            top: -40,
+            child: Container(
+              width: 140,
+              height: 140,
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                color: Color(0x14FFFFFF),
+              ),
+            ),
+          ),
+          Positioned(
+            right: 40,
+            bottom: -70,
+            child: Container(
+              width: 120,
+              height: 120,
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                color: Color(0x0FFFFFFF),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: const Color(0x26FFFFFF),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.trending_up_rounded,
+                          size: 14, color: AppColors.peach400),
+                      const SizedBox(width: 6),
+                      Text(
+                        'Fiverr Gigs · ${_thousands(data.totalListings)} records',
+                        style: AppText.caption11.copyWith(color: Colors.white),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  'What freelance work costs',
+                  style: AppText.heading24.copyWith(color: Colors.white),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Typical advertised prices and delivery times for each '
+                  'package tier, so clients and freelancers have a fair '
+                  'reference before they book.',
+                  style: AppText.small12.copyWith(
+                    color: const Color(0xCCFFFFFF),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _categoryButton(String name, IconData icon) {
+    final selected = name == _category;
+    return InkWell(
+      borderRadius: BorderRadius.circular(16),
+      onTap: () => setState(() => _category = name),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
+        decoration: BoxDecoration(
+          color: selected ? AppColors.wine700 : AppColors.surface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: selected ? AppColors.wine700 : AppColors.border,
+          ),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              icon,
+              size: 20,
+              color: selected ? Colors.white : AppColors.wine700,
+            ),
+            const SizedBox(height: 6),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                name,
+                style: AppText.small12Medium.copyWith(
+                  color: selected ? Colors.white : AppColors.textPrimary,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _categoryBody(CategoryInsight category) {
     var top = 1.0;
     for (final t in category.tiers.values) {
       if (t.p75 > top) top = t.p75;
     }
+    final rating = category.medianTrust;
 
     return [
-      Text(
-        '${category.listings} records · price is the middle half (25th to 75th percentile)',
-        style: AppText.small12,
+      Row(
+        children: [
+          Expanded(child: _stat('${category.listings}', 'records')),
+          const SizedBox(width: 8),
+          Expanded(
+            child: _stat(
+              '${(category.share * 100).toStringAsFixed(1)}%',
+              'of the sample',
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: _stat(
+              rating == null ? '-' : rating.toStringAsFixed(2),
+              'median rating',
+            ),
+          ),
+        ],
+      ),
+      const SizedBox(height: 18),
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Text('Price by package', style: AppText.title16),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              'bar = middle half · line = median',
+              textAlign: TextAlign.right,
+              style: AppText.caption11,
+            ),
+          ),
+        ],
       ),
       const SizedBox(height: 10),
       for (final entry in category.tiers.entries) ...[
-        _panel([
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(_capital(entry.key), style: AppText.label14),
-              if (entry.value.deliveryDays != null)
-                Text(
-                  'median ${entry.value.deliveryDays!.round()} days',
-                  style: AppText.small12,
-                ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Text(
-            '${formatPeso(entry.value.p25)} – ${formatPeso(entry.value.p75)}',
-            style: AppText.heading20.copyWith(color: AppColors.wine700),
-          ),
-          Text(
-            'median ${formatPeso(entry.value.median)} · n = ${entry.value.count}',
-            style: AppText.small12,
-          ),
-          const SizedBox(height: 8),
-          _rangeBar(entry.value, top),
-        ]),
+        _tierCard(entry.key, entry.value, top),
         const SizedBox(height: 10),
       ],
     ];
+  }
+
+  Widget _stat(String value, String label) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(value, style: AppText.heading20),
+          ),
+          Text(label, style: AppText.caption11),
+        ],
+      ),
+    );
+  }
+
+  Widget _tierCard(String name, TierStat t, double top) {
+    Color pillColor = AppColors.peach100;
+    Color pillText = AppColors.wine700;
+    if (name == 'standard') {
+      pillColor = AppColors.peach400;
+      pillText = AppColors.wine900;
+    } else if (name == 'premium') {
+      pillColor = AppColors.wine700;
+      pillText = Colors.white;
+    }
+
+    return _panel([
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+              color: pillColor,
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: Text(
+              _capital(name),
+              style: AppText.small12Medium.copyWith(color: pillText),
+            ),
+          ),
+          if (t.deliveryDays != null)
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.schedule_rounded,
+                    size: 14, color: AppColors.textSecondary),
+                const SizedBox(width: 4),
+                Text(
+                  'usually ${t.deliveryDays!.round()} days',
+                  style: AppText.small12,
+                ),
+              ],
+            ),
+        ],
+      ),
+      const SizedBox(height: 10),
+      Text.rich(
+        TextSpan(
+          children: [
+            TextSpan(
+              text: formatPeso(t.median),
+              style: AppText.heading24.copyWith(color: AppColors.wine700),
+            ),
+            TextSpan(text: '  median', style: AppText.small12),
+          ],
+        ),
+      ),
+      const SizedBox(height: 2),
+      Text(
+        'Middle half: ${formatPeso(t.p25)} to ${formatPeso(t.p75)} · '
+        '${t.count} packages',
+        style: AppText.small12,
+      ),
+      const SizedBox(height: 10),
+      _rangeBar(t, top),
+    ]);
   }
 
   /// A bar from the 25th to the 75th percentile, on the same scale per category.
@@ -149,26 +364,31 @@ class _MarketInsightsScreenState extends State<MarketInsightsScreen> {
     return LayoutBuilder(
       builder: (context, box) {
         final width = box.maxWidth;
-        return SizedBox(
-          height: 10,
-          child: Stack(
-            children: [
-              Container(color: AppColors.muted),
-              Positioned(
-                left: width * (t.p25 / top),
-                width: width * ((t.p75 - t.p25) / top),
-                top: 0,
-                bottom: 0,
-                child: Container(color: AppColors.wine500),
-              ),
-              Positioned(
-                left: (width * (t.median / top) - 1).clamp(0.0, width - 2).toDouble(),
-                width: 2,
-                top: 0,
-                bottom: 0,
-                child: Container(color: AppColors.peach400),
-              ),
-            ],
+        return ClipRRect(
+          borderRadius: BorderRadius.circular(4),
+          child: SizedBox(
+            height: 8,
+            child: Stack(
+              children: [
+                Container(color: AppColors.muted),
+                Positioned(
+                  left: width * (t.p25 / top),
+                  width: width * ((t.p75 - t.p25) / top),
+                  top: 0,
+                  bottom: 0,
+                  child: Container(color: AppColors.wine500),
+                ),
+                Positioned(
+                  left: (width * (t.median / top) - 1)
+                      .clamp(0.0, width - 2)
+                      .toDouble(),
+                  width: 2,
+                  top: 0,
+                  bottom: 0,
+                  child: Container(color: AppColors.peach400),
+                ),
+              ],
+            ),
           ),
         );
       },
@@ -218,4 +438,15 @@ class _MarketInsightsScreenState extends State<MarketInsightsScreen> {
       );
 
   String _capital(String s) => s[0].toUpperCase() + s.substring(1);
+
+  /// 1325 -> "1,325"
+  String _thousands(int n) {
+    final digits = n.toString();
+    final buffer = StringBuffer();
+    for (var i = 0; i < digits.length; i++) {
+      if (i > 0 && (digits.length - i) % 3 == 0) buffer.write(',');
+      buffer.write(digits[i]);
+    }
+    return buffer.toString();
+  }
 }
