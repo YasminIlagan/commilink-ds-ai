@@ -1,4 +1,4 @@
-# Builds the demo APK and publishes it as a GitHub Release.
+# Builds the full CommiLink app (with the DS and AI features) and publishes it as a GitHub Release.
 # Runs once when this file is pushed to ds-ai, or on demand:
 # Actions tab -> "Release APK" -> Run workflow.
 name: Release APK
@@ -31,29 +31,30 @@ jobs:
 
       - run: flutter pub get
 
-      - name: Build release APK (demo launcher)
-        run: flutter build apk --release -t lib/commilink_demo.dart
+      - name: Build release APK (full app)
+        run: flutter build apk --release
 
       - name: Name the file
-        run: cp build/app/outputs/flutter-apk/app-release.apk CommiLink-DS-AI-demo.apk
+        run: cp build/app/outputs/flutter-apk/app-release.apk CommiLink-v1.1.0.apk
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.0-demo
+          tag_name: v1.1.0
           target_commitish: ${{ github.sha }}
-          name: CommiLink DS + AI demo (v1.0.0)
-          files: CommiLink-DS-AI-demo.apk
+          name: CommiLink app with DS and AI (v1.1.0)
+          files: CommiLink-v1.1.0.apk
           body: |
-            Android demo build for our DS and AI projects.
+            The CommiLink app (3rd year project) with our Data Science and AI features added.
 
             **Inside the app**
-            - Market Insights (Data Science): typical prices, delivery times and listing share per category. Works offline from the bundled `insights.json`.
-            - Project Planner (AI, A* search): picks the cheapest set of packages within a budget and deadline. It calls the planner service (`api/main.py`), so start it first (see `DS_AI_README.md`). Without the service, the screen says it cannot reach it.
+            - The full CommiLink app: sign up or log in, then browse and use the marketplace.
+            - Market insights (Data Science): open the side menu. It shows typical prices, delivery times and listing share per category. Works offline from the bundled `insights.json`.
+            - Project planner (AI, A* search): open the side menu. It picks the cheapest set of packages within a budget and deadline. It calls the planner service (`api/main.py`), so start it first (see `DS_AI_README.md`). Without the service, the screen says it cannot reach it.
 
             **Install**
-            1. Download `CommiLink-DS-AI-demo.apk` on an Android phone.
+            1. Download `CommiLink-v1.1.0.apk` on an Android phone.
             2. Allow "Install unknown apps" for your browser or file manager when asked.
             3. Open the file and install.
 
-            The app is signed with a debug key and is for the class demo only. Data is a sample of Fiverr listings, not CommiLink's own freelancers.
+            The app is signed with a debug key and is for the class demo only. Market insights uses a sample of Fiverr listings, not CommiLink's own freelancers.
