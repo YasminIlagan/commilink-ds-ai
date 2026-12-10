@@ -40,6 +40,11 @@ jobs:
       - name: Name the file
         run: cp build/app/outputs/flutter-apk/app-release.apk CommiLink-v1.3.0.apk
 
+      - name: Remove the previous release of this tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release delete v1.3.0 --cleanup-tag --yes || true
+
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
