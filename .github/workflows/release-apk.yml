@@ -32,28 +32,31 @@ jobs:
       - run: flutter pub get
 
       - name: Build release APK (full app)
-        run: flutter build apk --release
+        run: >
+          flutter build apk --release
+          --dart-define=PLANNER_URL=https://commilink-planner.onrender.com
+          --dart-define=DS_AI_URL=https://commilink-planner.onrender.com
 
       - name: Name the file
-        run: cp build/app/outputs/flutter-apk/app-release.apk CommiLink-v1.2.0.apk
+        run: cp build/app/outputs/flutter-apk/app-release.apk CommiLink-v1.3.0.apk
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.2.0
+          tag_name: v1.3.0
           target_commitish: ${{ github.sha }}
-          name: CommiLink app with DS and AI (v1.2.0)
-          files: CommiLink-v1.2.0.apk
+          name: CommiLink app with DS and AI (v1.3.0)
+          files: CommiLink-v1.3.0.apk
           body: |
             The CommiLink app (3rd year project) with our Data Science and AI features added.
 
             **Inside the app**
             - The full CommiLink app: sign up or log in, then browse and use the marketplace.
             - Market insights (Data Science): open the side menu. It shows typical prices, delivery times and listing share per category. Works offline from the bundled `insights.json`.
-            - Project planner (AI, A* search): open the side menu. It picks the cheapest set of packages within a budget and deadline. It calls the planner service (`api/main.py`), so start it first (see `DS_AI_README.md`). Without the service, the screen says it cannot reach it.
+            - Project planner (AI, A* search): open the side menu. It picks the cheapest set of packages within a budget and deadline. It calls our planner service, which is hosted online, so the phone needs internet. The first request can take up to a minute while the free host wakes up.
 
             **Install**
-            1. Download `CommiLink-v1.2.0.apk` on an Android phone.
+            1. Download `CommiLink-v1.3.0.apk` on an Android phone.
             2. Allow "Install unknown apps" for your browser or file manager when asked.
             3. Open the file and install.
 
