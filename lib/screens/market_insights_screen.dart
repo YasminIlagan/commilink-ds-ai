@@ -64,21 +64,6 @@ class _MarketInsightsScreenState extends State<MarketInsightsScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(24, 4, 24, 24),
       children: [
-        if (loaded.isSavedCopy) ...[
-          _panel([
-            Text(
-              'Showing the market data saved in the app.',
-              style: AppText.small12,
-            ),
-            TextButton(
-              onPressed: () => setState(() {
-                _future = loadInsights();
-              }),
-              child: const Text('Try again'),
-            ),
-          ]),
-          const SizedBox(height: 12),
-        ],
         Wrap(
           spacing: 8,
           runSpacing: 8,
