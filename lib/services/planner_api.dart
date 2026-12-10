@@ -12,7 +12,8 @@ const String plannerUrl = String.fromEnvironment(
   defaultValue: 'http://10.0.2.2:8000',
 );
 
-const Duration _timeout = Duration(seconds: 6);
+// The hosted planner sleeps when idle, so the first request can take a while.
+const Duration _timeout = Duration(seconds: 75);
 
 /// One chosen listing in a plan.
 class PlanStep {
