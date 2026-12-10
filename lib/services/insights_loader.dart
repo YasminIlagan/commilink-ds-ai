@@ -14,7 +14,8 @@ class LoadedInsights {
 Future<LoadedInsights> loadInsights() async {
   try {
     return LoadedInsights(await const DsAiApi().insights(), isSavedCopy: false);
-  } on DsAiException {
+  } catch (_) {
+    // Any problem with the service (offline, waking up, odd reply): use the saved copy.
     final text =
         await rootBundle.loadString('ds/data/processed/insights.json');
     return LoadedInsights(
