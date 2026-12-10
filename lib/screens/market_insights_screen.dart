@@ -67,7 +67,7 @@ class _MarketInsightsScreenState extends State<MarketInsightsScreen> {
         if (loaded.isSavedCopy) ...[
           _panel([
             Text(
-              'Service offline. Showing the copy saved in the app.',
+              'Showing the market data saved in the app.',
               style: AppText.small12,
             ),
             TextButton(
